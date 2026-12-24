@@ -1,0 +1,20 @@
+services:
+  prime:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: prime-irrigation:local
+    container_name: prime-irrigation
+    restart: unless-stopped
+    environment:
+      PRIME_HOST: 0.0.0.0
+      PRIME_PORT: 8080
+    ports:
+      - "${PRIME_PUBLISHED_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

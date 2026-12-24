@@ -1,10 +1,5 @@
-"""
-PRIME_Precision_Irrigation_Optimization_and_Monitoring_Engine
-"""
-
-def main():
-    print("Project initialized successfully.")
-
+"""Run the PRIME web dashboard and irrigation recommendation API."""
+from prime_engine.server import main
 
 if __name__ == "__main__":
     main()

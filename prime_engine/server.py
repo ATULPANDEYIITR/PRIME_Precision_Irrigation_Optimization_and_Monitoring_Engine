@@ -1,0 +1,142 @@
+"""Small dependency-free HTTP API and static dashboard server."""
+from __future__ import annotations
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from prime_engine import __version__
+from prime_engine.model import InputError, IrrigationInput, calculate_recommendation
+
+WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
+MAX_BODY_BYTES = 16 * 1024
+STATIC_ASSETS = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+}
+
+
+class PrimeRequestHandler(BaseHTTPRequestHandler):
+    server_version = "PRIME"
+    sys_version = ""
+
+    def _security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
+            "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+            "base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        )
+
+    def _send_bytes(self, status: int, content_type: str, body: bytes) -> None:
+        self.send_response(status)
+        self._security_headers()
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_json(self, status: int, payload: dict) -> None:
+        body = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        self._send_bytes(status, "application/json; charset=utf-8", body)
+
+    def do_GET(self) -> None:
+        path = urlsplit(self.path).path
+        if path == "/api/health":
+            self._send_json(200, {"status": "ok", "service": "PRIME", "version": __version__})
+            return
+        asset = STATIC_ASSETS.get(path)
+        if asset is None:
+            self._send_json(404, {"error": "Route not found."})
+            return
+        filename, content_type = asset
+        try:
+            body = (WEB_ROOT / filename).read_bytes()
+        except OSError:
+            self._send_json(500, {"error": "Dashboard asset is unavailable."})
+            return
+        self._send_bytes(200, content_type, body)
+
+    def do_POST(self) -> None:
+        if urlsplit(self.path).path != "/api/recommendation":
+            self._send_json(404, {"error": "Route not found."})
+            return
+        content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
+            self._send_json(415, {"error": "Content-Type must be application/json."})
+            return
+        raw_length = self.headers.get("Content-Length")
+        try:
+            length = int(raw_length) if raw_length is not None else -1
+        except ValueError:
+            length = -1
+        if length < 0:
+            self._send_json(400, {"error": "A valid Content-Length header is required."})
+            return
+        if length > MAX_BODY_BYTES:
+            self._send_json(413, {"error": "Request body exceeds the 16 KB limit."})
+            return
+        try:
+            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            result = calculate_recommendation(IrrigationInput.from_payload(payload))
+        except UnicodeDecodeError:
+            self._send_json(400, {"error": "Request body must be valid UTF-8."})
+        except json.JSONDecodeError:
+            self._send_json(400, {"error": "Request body must contain valid JSON."})
+        except InputError as exc:
+            self._send_json(400, {"error": str(exc)})
+        except (OverflowError, ValueError):
+            self._send_json(400, {"error": "Request contains an invalid numeric value."})
+        else:
+            self._send_json(200, result.to_dict())
+
+    def log_message(self, fmt: str, *args: object) -> None:
+        # Standard access logging never includes request bodies or field data.
+        super().log_message(fmt, *args)
+
+
+def _port_from_environment() -> int:
+    raw = os.environ.get("PRIME_PORT", "8080")
+    try:
+        port = int(raw)
+    except ValueError:
+        raise ValueError("PRIME_PORT must be an integer.") from None
+    if not 1 <= port <= 65535:
+        raise ValueError("PRIME_PORT must be between 1 and 65535.")
+    return port
+
+
+def create_server(host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
+    bind_host = host if host is not None else os.environ.get("PRIME_HOST", "127.0.0.1")
+    bind_port = port if port is not None else _port_from_environment()
+    if not bind_host.strip():
+        raise ValueError("PRIME_HOST cannot be empty.")
+    if not 1 <= bind_port <= 65535:
+        raise ValueError("Port must be between 1 and 65535.")
+    server = ThreadingHTTPServer((bind_host, bind_port), PrimeRequestHandler)
+    server.daemon_threads = True
+    server.request_queue_size = 64
+    return server
+
+
+def main() -> None:
+    server = create_server()
+    host, port = server.server_address[:2]
+    print(f"PRIME {__version__} listening on http://{host}:{port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopping PRIME.")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

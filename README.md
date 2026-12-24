@@ -1,1 +1,160 @@
-# PRIME_Precision_Irrigation_Optimization_and_Monitoring_Engine
+# PRIME — Precision Irrigation Optimization & Monitoring Engine
+
+PRIME is a lightweight precision-irrigation planning application. It combines a browser dashboard, a dependency-free Python HTTP API and a C++17 command-line calculator to estimate crop water demand, root-zone depletion and field application requirements.
+
+The project is deliberately transparent: the model exposes its assumptions, validates its inputs and returns planning estimates rather than presenting simulated values as live sensor measurements.
+
+## Capabilities
+
+- Estimates crop evapotranspiration with ETc = ET0 × Kc.
+- Calculates total available water (TAW) and readily available water (RAW) from soil water capacity, effective root depth and the selected management depletion percentage.
+- Projects a 24-hour root-zone depletion after crop water use and effective rainfall.
+- Indicates whether the selected depletion trigger has been reached.
+- Estimates net refill depth, gross application depth and gross field volume after application-efficiency adjustment.
+- Provides a responsive dashboard, JSON API and native C++17 CLI using the same calculation model.
+- Includes validation, API integration tests, C++ tests, CI and a non-root container setup.
+
+## Model and equations
+
+All depletion and irrigation depths are expressed in millimetres.
+
+- Crop evapotranspiration: ETc = ET0 × Kc
+- Total available water: TAW = available water capacity × effective root depth
+- Readily available water: RAW = TAW × allowable depletion fraction
+- Projected depletion: clamp(current depletion + ETc − effective rainfall, 0, TAW)
+- Net refill when the trigger is reached: projected depletion
+- Gross field application: net refill ÷ application efficiency
+- Gross volume: gross depth × area (ha) × 10 m³ per mm-ha
+
+The model treats effective rainfall as available to the root zone over the next 24 hours. When the trigger is not reached, days to trigger is a simple estimate using current ETc and assumes no further effective rainfall. It does not forecast weather, crop-stage changes, runoff, deep percolation, capillary rise or within-field variability.
+
+Crop coefficients, root depth, soil available-water capacity, moisture depletion and application efficiency must be set to representative local values. Crop presets in the dashboard are editable starting points, not universal agronomic recommendations.
+
+## Requirements
+
+- Python 3.11 or newer for the web dashboard and API.
+- A C++17 compiler and CMake 3.20 or newer for the native CLI.
+- Docker Engine with the Compose plugin is optional.
+
+The Python application uses only the Python standard library. No package installation is required.
+
+## Quick start
+
+### Run the web dashboard
+
+From the repository root:
+
+    python main.py
+
+Open http://127.0.0.1:8080.
+
+Optional environment variables:
+
+- PRIME_HOST — bind address; defaults to 127.0.0.1.
+- PRIME_PORT — TCP port; defaults to 8080 and must be between 1 and 65535.
+
+To expose the service on a network, set PRIME_HOST to 0.0.0.0 and place it behind an appropriately configured reverse proxy or trusted network boundary.
+
+### Calculate with the C++ CLI
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build --parallel
+    ./build/prime-cli --area-ha 2.4 --eto 5.2 --kc 1.15 --root-depth 0.6 --awc 140 --mad 50 --depletion 54 --efficiency 85 --rain 0
+
+On Windows, run build/prime-cli.exe with a single-configuration generator, or build/Debug/prime-cli.exe with Visual Studio.
+
+Run prime-cli --help for all options. Values not supplied use the documented sample defaults.
+
+## API
+
+### Health check
+
+    GET /api/health
+
+Returns service status and application version.
+
+### Irrigation recommendation
+
+    POST /api/recommendation
+    Content-Type: application/json
+
+Example request:
+
+    {
+      "area_ha": 2.4,
+      "eto_mm_day": 5.2,
+      "crop_coefficient": 1.15,
+      "root_depth_m": 0.6,
+      "available_water_mm_m": 140,
+      "allowable_depletion_pct": 50,
+      "current_depletion_pct": 54,
+      "efficiency_pct": 85,
+      "effective_rain_mm": 0
+    }
+
+The response includes decision status, ETc, TAW, RAW, projected depletion, net and gross depth, gross volume, estimated days to trigger, message and model assumptions. Invalid values return HTTP 400 with an error message. Payloads are limited to 16 KB.
+
+## Input ranges
+
+| Parameter | Accepted range | Unit |
+|---|---:|---|
+| Field area | 0.01–100,000 | ha |
+| Reference ET0 | 0–30 | mm/day |
+| Crop coefficient Kc | 0.1–2.5 | dimensionless |
+| Effective root depth | 0.05–3 | m |
+| Available water capacity | 20–300 | mm/m |
+| Allowable depletion | 10–80 | % of TAW |
+| Current depletion | 0–100 | % of TAW |
+| Application efficiency | 30–100 | % |
+| Effective rainfall | 0–500 | mm |
+
+## Tests
+
+Run Python unit and HTTP integration tests:
+
+    python -m compileall -q main.py prime_engine tests
+    python -m unittest discover -s tests -v
+
+Build and test the C++ implementation:
+
+    cmake -S . -B build
+    cmake --build build --parallel
+    ctest --test-dir build --output-on-failure
+
+GitHub Actions runs the Python suite on Python 3.11, 3.12 and 3.13, and builds/tests the C++17 target.
+
+## Docker deployment
+
+The image runs the standard-library server as a non-root user. It uses a read-only root filesystem, a small temporary filesystem, dropped Linux capabilities and a health check.
+
+    docker compose up --build -d
+
+Then open http://127.0.0.1:8080. Set PRIME_PUBLISHED_PORT in .env to change the host port. Example environment settings are in .env.example.
+
+For production internet exposure, terminate TLS at a reverse proxy, apply network-level access controls and configure operational monitoring. The included container is a secure baseline, not a complete managed hosting platform.
+
+## Architecture
+
+- prime_engine/model.py — input validation and deterministic water-balance calculations.
+- prime_engine/server.py — HTTP routes, static asset serving and security headers.
+- web/ — responsive dashboard.
+- cpp/ — C++17 model and native tests.
+- main.py — Python server entry point.
+- main.cpp — native CLI entry point.
+- tests/ — Python model and HTTP integration tests.
+- .github/workflows/ci.yml — automated quality checks.
+
+## Security and operational notes
+
+- The API accepts JSON only and rejects malformed, oversized or out-of-range requests.
+- Static routes are allow-listed; arbitrary filesystem paths are not served.
+- Response headers include a restrictive Content Security Policy, frame protection, MIME sniffing protection and a permissions policy.
+- Request bodies and field data are not written to application access logs.
+- There is no authentication layer. Keep the service on localhost or a trusted network unless authentication and suitable perimeter controls are added.
+- No sensor, weather or irrigation-controller integration is implied. The dashboard reports model outputs only.
+
+See SECURITY.md for vulnerability reporting guidance and PLAN.md for project milestones.
+
+## License
+
+No license has been added or changed. All rights remain with the repository owner unless a license is added separately.

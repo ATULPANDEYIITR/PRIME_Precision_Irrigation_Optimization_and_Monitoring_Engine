@@ -1,8 +1,25 @@
 cmake_minimum_required(VERSION 3.20)
-
-project(PRIME_Precision_Irrigation_Optimization_and_Monitoring_Engine)
-
+project(PRIME_Irrigation_Engine VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(main main.cpp)
+add_library(prime_irrigation STATIC cpp/irrigation.cpp)
+target_include_directories(prime_irrigation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/cpp)
+add_executable(prime-cli main.cpp)
+target_link_libraries(prime-cli PRIVATE prime_irrigation)
+
+if(MSVC)
+  target_compile_options(prime_irrigation PRIVATE /W4 /permissive-)
+  target_compile_options(prime-cli PRIVATE /W4 /permissive-)
+else()
+  target_compile_options(prime_irrigation PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(prime-cli PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(prime-core-tests cpp/tests.cpp)
+  target_link_libraries(prime-core-tests PRIVATE prime_irrigation)
+  add_test(NAME prime-core-tests COMMAND prime-core-tests)
+endif()

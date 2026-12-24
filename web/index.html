@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1717">
+  <meta name="description" content="PRIME precision irrigation planning dashboard. Estimate root-zone water balance and irrigation requirements.">
+  <title>PRIME | Precision Irrigation Intelligence</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="Brand">
+      <a class="brand" href="/" aria-label="PRIME home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M20 4C13.8 13 8 19.3 8 26a12 12 0 0 0 24 0C32 19.3 26.2 13 20 4Z" stroke="currentColor" stroke-width="2.2"/><path d="M14 27c1.4 3.7 4.1 5.5 8 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 13v8m-4-4 4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-word">PRIME<span>.</span></span>
+      </a>
+      <div class="rail-rule"></div>
+      <div class="rail-caption">FIELD<br>INTELLIGENCE</div>
+      <div class="rail-bottom"><span class="rail-dot"></span><span>LOCAL ENGINE</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>WORKSPACE</span><span class="crumb-separator">/</span><strong>IRRIGATION PLANNER</strong></div>
+        <div class="topbar-right">
+          <div class="api-state" id="api-state" role="status" aria-live="polite"><span class="state-dot" id="state-dot"></span><span id="api-state-text">Connecting to engine</span></div>
+          <span class="topbar-date">WATER · SOIL · CROP</span>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> PRECISION AGRICULTURE / 01</div>
+          <h1>Make every<br><em>drop count.</em></h1>
+          <p>Translate crop demand and root-zone conditions into a clear, field-ready irrigation plan.</p>
+        </div>
+        <div class="hero-stat" aria-label="Model summary">
+          <div class="stat-orbit"><span>H₂O</span><i></i></div>
+          <div><span class="hero-stat-label">DECISION MODEL</span><strong>Root-zone<br>water balance</strong></div>
+          <div class="hero-stat-foot">24-HOUR PROJECTION <span>↗</span></div>
+        </div>
+      </section>
+
+      <div class="section-heading">
+        <div><span class="section-index">01</span><h2>Field scenario</h2></div>
+        <span class="section-note">SET YOUR FIELD CONDITIONS</span>
+      </div>
+
+      <section class="workspace-grid" aria-label="Irrigation planning workspace">
+        <form class="panel scenario-panel" id="scenario-form" novalidate>
+          <div class="panel-head">
+            <div><span class="panel-kicker">INPUT PARAMETERS</span><h3>Build your scenario</h3></div>
+            <span class="panel-icon" aria-hidden="true">⌁</span>
+          </div>
+          <div class="field-group">
+            <label for="crop-name">Crop profile <span>01</span></label>
+            <select id="crop-name" name="crop_name">
+              <option value="Wheat" data-kc="1.15">Wheat · Mid-season reference</option>
+              <option value="Maize" data-kc="1.20">Maize · Mid-season reference</option>
+              <option value="Cotton" data-kc="1.15">Cotton · Mid-season reference</option>
+              <option value="Tomato" data-kc="1.15">Tomato · Mid-season reference</option>
+              <option value="Vegetables" data-kc="1.05">Vegetables · General reference</option>
+              <option value="Sugarcane" data-kc="1.25">Sugarcane · Mid-season reference</option>
+            </select>
+          </div>
+          <div class="field-grid two">
+            <div class="field-group"><label for="area_ha">Field area <span>02</span></label><div class="input-wrap"><input id="area_ha" name="area_ha" type="number" min="0.01" max="100000" step="0.01" value="2.4" required><span>ha</span></div></div>
+            <div class="field-group"><label for="eto_mm_day">Reference ET₀ <span>03</span></label><div class="input-wrap"><input id="eto_mm_day" name="eto_mm_day" type="number" min="0" max="30" step="0.1" value="5.2" required><span>mm/day</span></div></div>
+          </div>
+          <div class="field-grid two">
+            <div class="field-group"><label for="crop_coefficient">Crop coefficient · Kc <span>04</span></label><div class="input-wrap"><input id="crop_coefficient" name="crop_coefficient" type="number" min="0.1" max="2.5" step="0.01" value="1.15" required><span>Kc</span></div></div>
+            <div class="field-group"><label for="root_depth_m">Effective root depth <span>05</span></label><div class="input-wrap"><input id="root_depth_m" name="root_depth_m" type="number" min="0.05" max="3" step="0.05" value="0.6" required><span>m</span></div></div>
+          </div>
+          <div class="field-group">
+            <label for="available_water_mm_m">Available water capacity <span>06</span></label>
+            <div class="input-wrap"><input id="available_water_mm_m" name="available_water_mm_m" type="number" min="20" max="300" step="1" value="140" required><span>mm/m</span></div>
+            <small>Soil water available between field capacity and permanent wilting point.</small>
+          </div>
+          <div class="panel-divider"><span>ROOT-ZONE STATUS</span><span class="divider-line"></span></div>
+          <div class="field-grid two">
+            <div class="field-group"><label for="current_depletion_pct">Current depletion <span>07</span></label><div class="input-wrap"><input id="current_depletion_pct" name="current_depletion_pct" type="number" min="0" max="100" step="1" value="54" required><span>% TAW</span></div></div>
+            <div class="field-group"><label for="allowable_depletion_pct">Management trigger <span>08</span></label><div class="input-wrap"><input id="allowable_depletion_pct" name="allowable_depletion_pct" type="number" min="10" max="80" step="1" value="50" required><span>% TAW</span></div></div>
+          </div>
+          <div class="field-grid two">
+            <div class="field-group"><label for="efficiency_pct">Application efficiency <span>09</span></label><div class="input-wrap"><input id="efficiency_pct" name="efficiency_pct" type="number" min="30" max="100" step="1" value="85" required><span>%</span></div></div>
+            <div class="field-group"><label for="effective_rain_mm">Effective rainfall <span>10</span></label><div class="input-wrap"><input id="effective_rain_mm" name="effective_rain_mm" type="number" min="0" max="500" step="0.1" value="0" required><span>mm</span></div></div>
+          </div>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit" id="calculate-button"><span>Calculate irrigation plan</span><span aria-hidden="true">↗</span></button>
+            <button class="button button-quiet" type="reset">Reset</button>
+          </div>
+          <p class="form-footnote">All values are editable. Crop coefficients and soil parameters are reference inputs, not sensor readings.</p>
+          <div class="form-error" id="form-error" role="alert" hidden></div>
+        </form>
+
+        <div class="results-column">
+          <section class="recommendation-card" id="recommendation-card" aria-labelledby="recommendation-title">
+            <div class="recommendation-top"><span class="panel-kicker">ENGINE RECOMMENDATION</span><span class="recommendation-status" id="recommendation-status">AWAITING INPUT</span></div>
+            <div class="recommendation-main">
+              <div class="recommendation-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 5C17 15 11 21 11 29a13 13 0 0 0 26 0C37 21 31 15 24 5Z" stroke="currentColor" stroke-width="2"/><path d="M18 30c1.2 3.2 3.3 4.8 6.5 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <div><h3 id="recommendation-title">Preparing your field plan</h3><p id="recommendation-message">Enter your field conditions and calculate a recommendation.</p></div>
+            </div>
+            <div class="recommendation-foot"><span>MODEL HORIZON <strong>24 HOURS</strong></span><span>METHOD <strong>ROOT-ZONE BALANCE</strong></span></div>
+          </section>
+
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-label">CROP WATER DEMAND <span>01</span></div><div class="metric-value"><strong id="metric-et">—</strong><span>mm/day</span></div><p>Estimated ETc for today</p><div class="metric-accent accent-a"></div></article>
+            <article class="metric-card"><div class="metric-label">ROOT-ZONE CAPACITY <span>02</span></div><div class="metric-value"><strong id="metric-taw">—</strong><span>mm</span></div><p>Total available water · TAW</p><div class="metric-accent accent-b"></div></article>
+            <article class="metric-card metric-wide"><div class="metric-label">GROSS APPLICATION VOLUME <span>03</span></div><div class="metric-value"><strong id="metric-volume">—</strong><span>m³</span></div><p>Estimated field volume after efficiency adjustment</p><div class="metric-accent accent-c"></div></article>
+          </div>
+
+          <section class="panel balance-panel">
+            <div class="panel-head"><div><span class="panel-kicker">SOIL WATER INDICATOR</span><h3>Root-zone balance</h3></div><span class="balance-unit">MILLIMETRES</span></div>
+            <div class="balance-numbers"><div><span>Projected depletion</span><strong id="balance-depletion">—</strong></div><div><span>Trigger threshold</span><strong id="balance-trigger">—</strong></div></div>
+            <div class="balance-track-wrap">
+              <div class="balance-track" role="img" aria-label="Projected depletion compared with the management trigger"><div class="balance-fill" id="balance-fill"></div><div class="balance-marker" id="balance-marker"></div></div>
+              <div class="balance-scale"><span>FIELD CAPACITY · 0</span><span>WILTING POINT · TAW</span></div>
+            </div>
+            <div class="balance-legend"><span><i class="legend-fill"></i>Projected depletion</span><span><i class="legend-marker"></i>Management trigger</span></div>
+            <div class="balance-insight" id="balance-insight">Calculate a scenario to view the root-zone balance.</div>
+          </section>
+
+          <section class="panel detail-panel">
+            <div class="panel-head"><div><span class="panel-kicker">APPLICATION BREAKDOWN</span><h3>Recommended water depth</h3></div><span class="panel-icon muted-icon" aria-hidden="true">↗</span></div>
+            <div class="depth-row"><span>Net root-zone refill</span><strong id="depth-net">—</strong></div>
+            <div class="depth-row"><span>Gross field application</span><strong id="depth-gross">—</strong></div>
+            <div class="depth-row"><span>Estimated time to trigger</span><strong id="depth-days">—</strong></div>
+            <p class="detail-disclaimer">The gross depth is an estimate. Confirm delivery rate, infiltration, distribution uniformity and field conditions before applying water.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="assumptions-section">
+        <div class="assumptions-title"><span class="section-index">02</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
+        <div class="assumptions-grid" id="assumptions-list">
+          <div class="assumption-item"><span>01</span><p>A single, well-mixed root zone is assumed.</p></div>
+          <div class="assumption-item"><span>02</span><p>Effective rainfall is deducted from the 24-hour water balance.</p></div>
+          <div class="assumption-item"><span>03</span><p>Validate soil moisture and irrigation constraints in the field.</p></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <a class="footer-brand" href="/">PRIME<span>.</span></a>
+        <p>PRECISION IRRIGATION OPTIMIZATION &amp; MONITORING ENGINE</p>
+        <span>MODEL OUTPUT · NOT A SENSOR READING</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
