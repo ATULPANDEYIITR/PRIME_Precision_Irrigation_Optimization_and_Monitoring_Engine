@@ -27,8 +27,8 @@
 
 ## Verification record
 
-- Final commit: 6e8de15d1ec78f1d9e8d8f6b9aa8e6818d5369d1
-- GitHub Actions run: 51499786443
+- Latest verified main commit: cbcbfa3ff78c29e47ad060497d4d2ccea755d5ac
+- GitHub Actions run: 51500167988 (run #6, push to main)
 - Result: all 6 jobs passed.
   - Python tests on 3.11, 3.12 and 3.13: passed.
   - C++17 CMake configure, build and CTest: passed.
@@ -58,4 +58,6 @@
 - 3da02ccd3f4409c7d9e869a74019831e9366cefc — feat: deliver precision irrigation planning engine.
 - 3baca9e4abc04b40641e91a1f921c69c4dd36544 — fix: support ephemeral test ports and harden container healthcheck.
 - 6e8de15d1ec78f1d9e8d8f6b9aa8e6818d5369d1 — ci: verify frontend and hardened container runtime.
+- 5de295ae953bfb7c55d820d676c5fc7478e97d87 — docs: record verified delivery status.
 - 832de5bea0593090091c40c061754fe4f96a5fc6 — fix: bind compose service to localhost by default.
+- cbcbfa3ff78c29e47ad060497d4d2ccea755d5ac — docs: document localhost-only deployment defaults.
