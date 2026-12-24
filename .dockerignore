@@ -1,0 +1,12 @@
+.git
+.github
+build
+cmake-build-*
+__pycache__
+*.py[cod]
+.venv
+venv
+.env
+.env.*
+!.env.example
+*.log

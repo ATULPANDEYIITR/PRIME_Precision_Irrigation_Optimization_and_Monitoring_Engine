@@ -118,8 +118,9 @@ def create_server(host: str | None = None, port: int | None = None) -> Threading
     bind_port = port if port is not None else _port_from_environment()
     if not bind_host.strip():
         raise ValueError("PRIME_HOST cannot be empty.")
-    if not 1 <= bind_port <= 65535:
-        raise ValueError("Port must be between 1 and 65535.")
+    # Port 0 is intentionally supported for ephemeral local test servers.
+    if not 0 <= bind_port <= 65535:
+        raise ValueError("Port must be between 0 and 65535.")
     server = ThreadingHTTPServer((bind_host, bind_port), PrimeRequestHandler)
     server.daemon_threads = True
     server.request_queue_size = 64
