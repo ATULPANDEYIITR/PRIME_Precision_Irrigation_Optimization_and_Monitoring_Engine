@@ -134,8 +134,62 @@
         </div>
       </section>
 
+
+      <section class="advanced-section" id="multi-zone-planner">
+        <div class="advanced-heading">
+          <div class="advanced-heading-title"><span class="section-index">02</span><div><h2>Multi-zone operations</h2><p>Build a daily irrigation queue around your water supply and pump capacity.</p></div></div>
+          <span class="section-note">CONSTRAINED DAILY SCHEDULING</span>
+        </div>
+        <div class="advanced-grid">
+          <form class="panel zone-planner-panel" id="zone-plan-form" novalidate>
+            <div class="panel-head"><div><span class="panel-kicker">RESOURCE CONSTRAINTS</span><h3>Daily operating envelope</h3></div><span class="panel-icon" aria-hidden="true">⌘</span></div>
+            <div class="field-grid two plan-constraints">
+              <div class="zone-global-field"><label for="plan-water-budget">Available water budget</label><div class="input-wrap"><input id="plan-water-budget" type="number" min="0" max="1000000000" step="1" value="1200" required><span>m³/day</span></div></div>
+              <div class="zone-global-field"><label for="plan-pump-capacity">Pump delivery capacity</label><div class="input-wrap"><input id="plan-pump-capacity" type="number" min="0.1" max="100000" step="0.1" value="80" required><span>m³/hour</span></div></div>
+              <div class="zone-global-field"><label for="plan-start-time">Operating start</label><input id="plan-start-time" type="time" value="06:00" required></div>
+              <div class="zone-global-field"><label for="plan-operating-hours">Available operating hours</label><div class="input-wrap"><input id="plan-operating-hours" type="number" min="0" max="24" step="0.5" value="12" required><span>hours</span></div></div>
+            </div>
+            <div class="panel-divider"><span>FIELD ZONES</span><span class="divider-line"></span></div>
+            <div class="zone-list" id="zone-list" aria-live="polite"></div>
+            <div class="zone-actions">
+              <button class="button button-quiet" type="button" id="add-zone-button">＋ Add field zone</button>
+              <span class="zone-count" id="zone-count">0 / 30 zones</span>
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit" id="plan-button"><span>Generate daily schedule</span><span aria-hidden="true">↗</span></button>
+            </div>
+            <p class="form-footnote">Priority 5 is highest. The planner allocates water to triggered zones first, using one constant-flow pump and a sequential operating window.</p>
+            <div class="form-error" id="plan-error" role="alert" hidden></div>
+          </form>
+
+          <div class="zone-results-column">
+            <section class="panel plan-summary-card" id="plan-summary-card" aria-live="polite">
+              <div class="recommendation-top"><span class="panel-kicker">DAILY PLAN STATUS</span><span class="plan-status" id="plan-status">AWAITING SCENARIO</span></div>
+              <h3 id="plan-summary-title">Your operations queue starts here</h3>
+              <p id="plan-summary-message">Add field zones and resource limits, then generate a constrained daily schedule.</p>
+              <div class="capacity-track-wrap"><div class="capacity-track"><div class="capacity-fill" id="capacity-fill"></div></div><div class="capacity-caption"><span>Allocated water</span><strong id="capacity-caption-value">—</strong></div></div>
+            </section>
+            <div class="plan-metric-grid">
+              <article class="metric-card"><div class="metric-label">REQUESTED WATER <span>01</span></div><div class="metric-value"><strong id="plan-requested">—</strong><span>m³</span></div><p>All triggered field zones</p></article>
+              <article class="metric-card"><div class="metric-label">SCHEDULED WATER <span>02</span></div><div class="metric-value"><strong id="plan-scheduled">—</strong><span>m³</span></div><p>Allocated within constraints</p></article>
+              <article class="metric-card"><div class="metric-label">UNALLOCATED WATER <span>03</span></div><div class="metric-value"><strong id="plan-unallocated">—</strong><span>m³</span></div><p>Outstanding irrigation request</p></article>
+              <article class="metric-card"><div class="metric-label">PUMP WINDOW CAPACITY <span>04</span></div><div class="metric-value"><strong id="plan-capacity">—</strong><span>m³</span></div><p>Flow rate × operating hours</p></article>
+            </div>
+            <section class="panel plan-table-panel">
+              <div class="panel-head"><div><span class="panel-kicker">EXECUTION SEQUENCE</span><h3>Proposed irrigation queue</h3></div><button class="button button-quiet export-button" type="button" id="export-plan-button" disabled>Export CSV</button></div>
+              <div class="table-wrap"><table class="plan-table"><thead><tr><th>Order</th><th>Field zone</th><th>Time window</th><th>Hours</th><th>Allocated</th><th>Status</th></tr></thead><tbody id="plan-schedule-body"><tr><td colspan="6" class="table-empty">No schedule generated yet.</td></tr></tbody></table></div>
+            </section>
+            <section class="panel plan-table-panel">
+              <div class="panel-head"><div><span class="panel-kicker">ZONE-BY-ZONE OUTCOME</span><h3>Coverage and remaining demand</h3></div></div>
+              <div class="table-wrap"><table class="plan-table"><thead><tr><th>Field zone</th><th>Priority</th><th>Requested</th><th>Allocated</th><th>Unallocated</th><th>Outcome</th></tr></thead><tbody id="plan-zone-body"><tr><td colspan="6" class="table-empty">Zone results will appear here.</td></tr></tbody></table></div>
+              <div class="plan-assumptions" id="plan-assumptions">Schedule outputs are estimates, not valve commands or measured delivery records.</div>
+            </section>
+          </div>
+        </div>
+      </section>
+
       <section class="assumptions-section">
-        <div class="assumptions-title"><span class="section-index">02</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
+        <div class="assumptions-title"><span class="section-index">03</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
         <div class="assumptions-grid" id="assumptions-list">
           <div class="assumption-item"><span>01</span><p>A single, well-mixed root zone is assumed.</p></div>
           <div class="assumption-item"><span>02</span><p>Effective rainfall is deducted from the 24-hour water balance.</p></div>

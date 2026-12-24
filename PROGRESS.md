@@ -4,60 +4,62 @@
 
 - Repository: ATULPANDEYIITR/PRIME_Precision_Irrigation_Optimization_and_Monitoring_Engine
 - Target branch: main
-- Latest application/deployment hardening commit: 832de5bea0593090091c40c061754fe4f96a5fc6
-- Baseline commit: c09d367ee00098357fdc85052a4555bb33a9b610
-- Backup branch: backup-before-agent (points to the baseline commit)
+- Baseline before advanced phase: 75ad4df602e305682481661af3711ce1f0877f35
+- Advanced engine commit: 87cbb4f5d35bcb26027162fd0c76929561173555
+- Original backup branch: backup-before-agent (points to original baseline c09d367ee00098357fdc85052a4555bb33a9b610)
+- Advanced-phase backup branch: backup-before-advanced (points to the pre-advanced main commit)
 - Default branch permissions: admin and push confirmed for the connected GitHub account.
 
-## Completed
+## Completed in the initial delivery
 
-- [x] Inspected baseline files and history. The repository began as a small five-file Python/C++ placeholder.
-- [x] Confirmed no open issues or pull requests were present.
-- [x] Preserved the original tree on backup-before-agent before changing main.
-- [x] Implemented a documented 24-hour root-zone water-balance model with bounded, finite numeric input validation.
-- [x] Added a responsive browser dashboard and dependency-free Python JSON API.
-- [x] Replaced the C++ placeholder with a matching C++17 command-line calculator and native tests.
-- [x] Added Python model unit tests and HTTP integration tests for normal and invalid requests.
-- [x] Added GitHub Actions coverage for Python 3.11, 3.12 and 3.13, C++17, frontend syntax, whitespace and container build/runtime.
-- [x] Added non-root, read-only-capable Docker configuration and Compose deployment.
-- [x] Bound the default Compose-published port to localhost to avoid exposing the unauthenticated API on all host interfaces.
-- [x] Updated README, .env.example, .gitignore, CHANGELOG, PLAN, PROGRESS and SECURITY documentation.
-- [x] Fixed the integration-test ephemeral-port issue without relaxing configured application port validation.
-- [x] Verified the final implementation commit with a fresh GitHub Actions checkout and green CI run.
+- [x] Replaced the small placeholder repository with a single-zone irrigation planning engine, browser dashboard, Python API and C++17 CLI.
+- [x] Added input validation, Python unit and HTTP integration tests, C++ tests, CI, Docker and deployment security defaults.
+- [x] Added setup, API, equation, deployment, security, plan and change-log documentation.
+- [x] Verified the initial implementation with all six GitHub Actions jobs passing on commit 75ad4df602e305682481661af3711ce1f0877f35 (run 51500361461).
 
-## Verification record
+## Advanced phase
 
-- Latest verified main commit: cbcbfa3ff78c29e47ad060497d4d2ccea755d5ac
-- GitHub Actions run: 51500167988 (run #6, push to main)
-- Result: all 6 jobs passed.
-  - Python tests on 3.11, 3.12 and 3.13: passed.
-  - C++17 CMake configure, build and CTest: passed.
-  - JavaScript syntax and committed whitespace checks: passed.
-  - Docker image build and hardened container smoke test: passed. The smoke test verified a non-root UID, read-only root filesystem, dropped Linux capabilities, health endpoint and dashboard response.
-- The CI workflow performs a fresh checkout of the pushed commit. A separate local clone/build from this agent runtime was not possible because outbound DNS/network access to GitHub was unavailable.
+- [x] Preserved the pre-advanced main state on backup-before-advanced.
+- [x] Added `prime_engine/planner.py` for multi-zone planning with a maximum of 30 zones.
+- [x] Added input validation for unique zone identifiers, names, priorities, resource limits and operating windows.
+- [x] Added priority-ranked sequential allocation against both daily water budget and pump flow × operating hours.
+- [x] Added full, partial, deferred and monitor outcomes, requested/allocated/unallocated water metrics and estimated delivered depths.
+- [x] Added `POST /api/plan` with JSON validation and a 64 KB request limit.
+- [x] Added 13 dedicated planner tests and API integration coverage.
+- [x] Added dashboard controls for dynamic zone entry, crop presets, priority, resource constraints, schedule and zone outcome tables, and CSV export.
+- [x] Updated API and operating documentation to describe model and scheduler assumptions.
 
-## Decisions and operating assumptions
+## Advanced phase verification
 
-- Use a transparent model: ETc = ET0 × Kc; root-zone capacity and depletion determine the management trigger.
-- Effective rainfall is deducted from the 24-hour balance; future rainfall is not predicted.
-- Gross depth accounts for declared application efficiency; gross volume converts mm-ha to cubic metres.
-- Keep the Python application standard-library-only and make crop/soil parameters editable.
-- Crop presets are editable reference values, not crop-stage-specific advice.
-- No sensor, weather, telemetry, controller or actuator integration is claimed. Outputs are planning estimates, not live measurements or control commands.
-- The API has no authentication. Keep it on localhost or behind suitable trusted-network, TLS and authentication controls before any shared/public exposure.
+- Core scheduler commit: 87cbb4f5d35bcb26027162fd0c76929561173555.
+- GitHub Actions run 8 was triggered for the core commit. The C++ build and native tests passed; the Python, frontend and container jobs were still queued/in progress when the dashboard work was prepared.
+- Final dashboard and documentation commit verification is pending the CI run associated with the final main commit.
+
+## Operating assumptions and limits
+
+- The single-zone water-balance model remains a 24-hour estimate using ETc = ET0 × Kc and effective rainfall supplied by the operator.
+- Multi-zone scheduling only allocates water to zones whose 24-hour recommendation reaches the configured trigger.
+- Priority is operator-defined: 5 is highest. Equal priorities are ordered by projected depletion and then zone ID.
+- The scheduler assumes one pump, constant delivery flow and sequential zone operation. It is not a hydraulic model and does not simulate pipe pressure, friction losses, distribution uniformity or simultaneous pumps.
+- Partial allocation is reported as partial; unallocated water is not silently presented as completed irrigation.
+- The dashboard and API do not claim live sensors, forecast data or automatic actuator control.
+- The API has no authentication. Keep it local or behind a trusted reverse proxy with TLS and authentication before shared exposure.
 
 ## Remaining external actions / limitations
 
-- [ ] Create backup-before-agent tag and a release tag. The connected GitHub interface in this session exposes branch/commit/file write operations but no tag-creation operation, so no tag was fabricated.
-- [ ] Deploy to a live host and record its URL. No hosting target or deployment credentials were available. Docker Compose is ready for a host that can run containers.
-- [ ] Perform a local workstation fresh-clone check. CI completed the fresh checkout and all configured build/test/smoke checks successfully; local clone was blocked by this runtime's DNS/network restriction.
+- [ ] Confirm the final advanced-phase GitHub Actions run is fully green.
+- [ ] Create backup and release tags. The connected GitHub interface in this session does not expose a tag-creation operation.
+- [ ] Deploy to a live host. No hosting target or deployment credentials were supplied.
+- [ ] Perform a local workstation fresh-clone check. CI performs clean GitHub checkouts; local outbound GitHub DNS access is unavailable in this runtime.
 
 ## Change history
 
-- c09d367ee00098357fdc85052a4555bb33a9b610 — baseline: Initialize project structure.
-- 3da02ccd3f4409c7d9e869a74019831e9366cefc — feat: deliver precision irrigation planning engine.
-- 3baca9e4abc04b40641e91a1f921c69c4dd36544 — fix: support ephemeral test ports and harden container healthcheck.
-- 6e8de15d1ec78f1d9e8d8f6b9aa8e6818d5369d1 — ci: verify frontend and hardened container runtime.
-- 5de295ae953bfb7c55d820d676c5fc7478e97d87 — docs: record verified delivery status.
-- 832de5bea0593090091c40c061754fe4f96a5fc6 — fix: bind compose service to localhost by default.
-- cbcbfa3ff78c29e47ad060497d4d2ccea755d5ac — docs: document localhost-only deployment defaults.
+- c09d367ee00098357fdc85052a4555bb33a9b610 — original repository baseline.
+- 3da02ccd3f4409c7d9e869a74019831e9366cefc — initial irrigation engine and dashboard.
+- 3baca9e4abc04b40641e91a1f921c69c4dd36544 — ephemeral test-port and container health-check fixes.
+- 6e8de15d1ec78f1d9e8d8f6b9aa8e6818d5369d1 — CI frontend and container checks.
+- 5de295ae953bfb7c55d820d676c5fc7478e97d87 — initial delivery verification records.
+- 832de5bea0593090091c40c061754fe4f96a5fc6 — localhost-only Compose port binding.
+- cbcbfa3ff78c29e47ad060497d4d2ccea755d5ac — local-only deployment documentation.
+- 75ad4df602e305682481661af3711ce1f0877f35 — final green CI verification record.
+- 87cbb4f5d35bcb26027162fd0c76929561173555 — multi-zone scheduling engine and API.

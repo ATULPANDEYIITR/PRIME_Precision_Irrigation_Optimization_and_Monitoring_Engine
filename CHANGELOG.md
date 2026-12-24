@@ -2,6 +2,19 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.1.0] - 2026-12-24
+
+### Added
+- Constraint-aware multi-zone planner for up to 30 zones with operator priority, water-budget and pump-window constraints.
+- Explicit full, partial, deferred and monitoring outcomes, unallocated-volume accounting and depth estimates.
+- `POST /api/plan` with bounded input validation.
+- Multi-zone dashboard with dynamic zone configuration, schedule tables and CSV export.
+- Multi-zone model and HTTP integration test coverage.
+
+### Changed
+- Increased the shared JSON request-body ceiling from 16 KB to 64 KB to support multi-zone plans.
+- Updated the application version to 1.1.0.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

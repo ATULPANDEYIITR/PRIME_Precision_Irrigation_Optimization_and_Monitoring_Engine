@@ -11,6 +11,9 @@ The project is deliberately transparent: the model exposes its assumptions, vali
 - Projects a 24-hour root-zone depletion after crop water use and effective rainfall.
 - Indicates whether the selected depletion trigger has been reached.
 - Estimates net refill depth, gross application depth and gross field volume after application-efficiency adjustment.
+- Plans up to 30 field zones against a daily water budget, pump delivery rate and operating window.
+- Ranks zones using operator priority and projected depletion, with explicit partial allocations and deferred demand when resources are constrained.
+- Exports the proposed multi-zone schedule as CSV from the dashboard.
 - Provides a responsive dashboard, JSON API and native C++17 CLI using the same calculation model.
 - Includes validation, API integration tests, C++ tests, CI and a non-root container setup.
 
@@ -92,7 +95,44 @@ Example request:
       "effective_rain_mm": 0
     }
 
-The response includes decision status, ETc, TAW, RAW, projected depletion, net and gross depth, gross volume, estimated days to trigger, message and model assumptions. Invalid values return HTTP 400 with an error message. Payloads are limited to 16 KB.
+The response includes decision status, ETc, TAW, RAW, projected depletion, net and gross depth, gross volume, estimated days to trigger, message and model assumptions. Invalid values return HTTP 400 with an error message. JSON request bodies are limited to 64 KB.
+
+### Multi-zone daily plan
+
+    POST /api/plan
+    Content-Type: application/json
+
+Example request:
+
+    {
+      "zones": [
+        {
+          "zone_id": "north",
+          "zone_name": "North field",
+          "crop_name": "Wheat",
+          "priority": 5,
+          "area_ha": 1.2,
+          "eto_mm_day": 5.2,
+          "crop_coefficient": 1.15,
+          "root_depth_m": 0.6,
+          "available_water_mm_m": 140,
+          "allowable_depletion_pct": 50,
+          "current_depletion_pct": 58,
+          "efficiency_pct": 85,
+          "effective_rain_mm": 0
+        }
+      ],
+      "water_budget_m3": 1200,
+      "pump_capacity_m3_per_hour": 80,
+      "operating_start_hour": 6,
+      "operating_hours": 12
+    }
+
+Each zone contains the same nine numeric fields accepted by `/api/recommendation`, plus a unique `zone_id`, a 1–60 character `zone_name`, an optional `crop_name`, and an integer `priority` from 1 to 5 (5 is highest). Plans accept 1–30 zones.
+
+The scheduler calculates each zone recommendation, then allocates water to triggered zones in descending operator priority, with projected depletion used to order equal-priority zones. Total schedulable volume is the smaller of the stated daily water budget and pump flow multiplied by operating hours. The pump is assumed to serve one zone at a time at a constant flow rate. A zone can be fully scheduled, partially scheduled, deferred, or marked for monitoring. The response reports requested, allocated and unallocated volumes, each zone's estimated gross/net depth, schedule sequence, start/end times and model assumptions.
+
+`operating_start_hour` is decimal local time (for example, 6.5 means 06:30). The operating window must end by 24:00; overnight windows are not supported. This planner does not model pipe hydraulics, pressure, distribution uniformity, concurrent pumps or automatic valve control. Its output is an operational planning proposal, not a controller command.
 
 ## Input ranges
 
@@ -137,11 +177,12 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 
 - prime_engine/model.py — input validation and deterministic water-balance calculations.
 - prime_engine/server.py — HTTP routes, static asset serving and security headers.
+- prime_engine/planner.py — bounded multi-zone ranking and constraint-aware schedule allocation.
 - web/ — responsive dashboard.
 - cpp/ — C++17 model and native tests.
 - main.py — Python server entry point.
 - main.cpp — native CLI entry point.
-- tests/ — Python model and HTTP integration tests.
+- tests/ — Python model, multi-zone planner and HTTP integration tests.
 - .github/workflows/ci.yml — automated quality checks.
 
 ## Security and operational notes
