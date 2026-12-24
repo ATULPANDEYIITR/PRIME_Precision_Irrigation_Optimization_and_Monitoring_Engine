@@ -188,8 +188,50 @@
         </div>
       </section>
 
+      <section class="forecast-section" id="seven-day-outlook">
+        <div class="advanced-heading">
+          <div class="advanced-heading-title"><span class="section-index">03</span><div><h2>Seven-day water outlook</h2><p>Project crop demand and trigger timing across every configured zone.</p></div></div>
+          <span class="section-note">OPERATOR-SUPPLIED WEATHER SCENARIO</span>
+        </div>
+        <div class="forecast-grid">
+          <form class="panel forecast-input-panel" id="forecast-form" novalidate>
+            <div class="panel-head"><div><span class="panel-kicker">DAILY WEATHER ASSUMPTIONS</span><h3>Seven-day ET₀ and rainfall</h3></div><span class="panel-icon" aria-hidden="true">↗</span></div>
+            <p class="forecast-intro">Enter a daily reference ET₀ and effective rainfall scenario. These values are not fetched from a weather service.</p>
+            <div class="forecast-weather-grid" id="weather-forecast-list"></div>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit" id="forecast-button"><span>Run seven-day outlook</span><span aria-hidden="true">↗</span></button>
+            </div>
+            <p class="form-footnote">The forecast uses the field zones and soil profiles above. A selected crop-stage change applies its supplied Kc from that day onward.</p>
+            <div class="form-error" id="forecast-error" role="alert" hidden></div>
+          </form>
+
+          <div class="forecast-results-column">
+            <section class="panel forecast-summary-card" aria-live="polite">
+              <div class="recommendation-top"><span class="panel-kicker">FORECAST RISK STATUS</span><span class="plan-status" id="forecast-status">AWAITING SCENARIO</span></div>
+              <h3 id="forecast-summary-title">Your seven-day outlook starts here</h3>
+              <p id="forecast-summary-message">Set the daily weather assumptions and run the forecast to identify the first expected trigger day for each zone.</p>
+            </section>
+            <div class="forecast-metric-grid">
+              <article class="metric-card"><div class="metric-label">TRIGGERED NOW <span>01</span></div><div class="metric-value"><strong id="forecast-immediate">—</strong><span>zones</span></div><p>Already at or above threshold</p></article>
+              <article class="metric-card"><div class="metric-label">TRIGGER IN 7 DAYS <span>02</span></div><div class="metric-value"><strong id="forecast-expected">—</strong><span>zones</span></div><p>First crossing projected</p></article>
+              <article class="metric-card"><div class="metric-label">APPROACHING <span>03</span></div><div class="metric-value"><strong id="forecast-approaching">—</strong><span>zones</span></div><p>Within 20% of trigger</p></article>
+              <article class="metric-card"><div class="metric-label">FIRST-TRIGGER REFILL <span>04</span></div><div class="metric-value"><strong id="forecast-volume">—</strong><span>m³</span></div><p>Estimated gross volume</p></article>
+            </div>
+            <section class="panel forecast-table-panel">
+              <div class="panel-head"><div><span class="panel-kicker">ZONE RISK REGISTER</span><h3>Expected trigger by field</h3></div><button class="button button-quiet export-button" type="button" id="export-forecast-button" disabled>Export CSV</button></div>
+              <div class="table-wrap"><table class="plan-table"><thead><tr><th>Field zone</th><th>Crop stage</th><th>First trigger</th><th>Day 7 depletion</th><th>Gross refill</th><th>Risk</th></tr></thead><tbody id="forecast-zone-body"><tr><td colspan="6" class="table-empty">Run a forecast to populate zone risk.</td></tr></tbody></table></div>
+            </section>
+            <section class="panel forecast-table-panel">
+              <div class="panel-head"><div><span class="panel-kicker">DAILY OUTLOOK</span><h3>Expected trigger accumulation</h3></div></div>
+              <div class="table-wrap"><table class="plan-table"><thead><tr><th>Day</th><th>ET₀</th><th>Rain</th><th>At trigger</th><th>New triggers</th><th>Refill volume</th></tr></thead><tbody id="forecast-day-body"><tr><td colspan="6" class="table-empty">Daily outlook will appear here.</td></tr></tbody></table></div>
+              <div class="plan-assumptions" id="forecast-assumptions">No irrigation events are simulated in this forecast. Outputs are projections, not measured field conditions.</div>
+            </section>
+          </div>
+        </div>
+      </section>
+
       <section class="assumptions-section">
-        <div class="assumptions-title"><span class="section-index">03</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
+        <div class="assumptions-title"><span class="section-index">04</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
         <div class="assumptions-grid" id="assumptions-list">
           <div class="assumption-item"><span>01</span><p>A single, well-mixed root zone is assumed.</p></div>
           <div class="assumption-item"><span>02</span><p>Effective rainfall is deducted from the 24-hour water balance.</p></div>

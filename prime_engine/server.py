@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from prime_engine import __version__
 from prime_engine.model import InputError, IrrigationInput, calculate_recommendation
 from prime_engine.planner import calculate_multi_zone_plan
+from prime_engine.forecast import calculate_seven_day_forecast
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 64 * 1024
@@ -67,7 +68,7 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlsplit(self.path).path
-        if path not in {"/api/recommendation", "/api/plan"}:
+        if path not in {"/api/recommendation", "/api/plan", "/api/forecast"}:
             self._send_json(404, {"error": "Route not found."})
             return
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
@@ -89,6 +90,8 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
             if path == "/api/plan":
                 result = calculate_multi_zone_plan(payload)
+            elif path == "/api/forecast":
+                result = calculate_seven_day_forecast(payload)
             else:
                 result = calculate_recommendation(IrrigationInput.from_payload(payload)).to_dict()
         except UnicodeDecodeError:

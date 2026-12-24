@@ -11,6 +11,18 @@ VALID = {
     "allowable_depletion_pct": 50, "current_depletion_pct": 60,
     "efficiency_pct": 85, "effective_rain_mm": 0,
 }
+FORECAST = {
+    "zones": [{
+        "zone_id": "north", "zone_name": "North field", "crop_name": "Wheat",
+        "priority": 4, "area_ha": 1, "crop_coefficient": 1.1, "root_depth_m": 0.5,
+        "available_water_mm_m": 120, "allowable_depletion_pct": 50,
+        "current_depletion_pct": 40, "efficiency_pct": 85, "crop_stage": "mid_season",
+    }],
+    "weather_days": [
+        {"day_index": day, "eto_mm_day": 5, "effective_rain_mm": 0}
+        for day in range(1, 8)
+    ],
+}
 PLAN = {
     "zones": [{
         "zone_id": "north", "zone_name": "North field", "priority": 4, **VALID
@@ -67,6 +79,26 @@ class ServerIntegrationTests(unittest.TestCase):
             self.assertEqual(data["zone_count"], 1)
             self.assertIn(data["plan_status"], {"fully_scheduled", "constrained"})
             self.assertIn("schedule", data)
+
+    def test_seven_day_forecast_endpoint(self):
+        request = Request(
+            self.base_url + "/api/forecast", data=json.dumps(FORECAST).encode(),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        with urlopen(request, timeout=3) as response:
+            data = json.loads(response.read())
+            self.assertEqual(data["forecast_horizon_days"], 7)
+            self.assertEqual(len(data["daily_outlook"]), 7)
+            self.assertIn("zones", data)
+
+    def test_invalid_forecast_returns_400(self):
+        request = Request(
+            self.base_url + "/api/forecast", data=json.dumps({"zones": []}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        with self.assertRaises(HTTPError) as error:
+            urlopen(request, timeout=3)
+        self.assertEqual(error.exception.code, 400)
 
     def test_invalid_multi_zone_plan_returns_400(self):
         request = Request(

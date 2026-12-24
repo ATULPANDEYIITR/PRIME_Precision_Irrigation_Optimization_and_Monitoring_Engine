@@ -165,6 +165,28 @@
       <label class="zone-field"><span>Operator priority</span><select data-field="priority">
         <option value="1">1 · Low</option><option value="2">2</option><option value="3">3 · Normal</option><option value="4">4</option><option value="5">5 · Highest</option>
       </select></label>`;
+    const stage = document.createElement("div");
+    stage.className = "zone-stage-grid";
+    stage.innerHTML = [
+      '<label class="zone-field"><span>Current crop stage</span><select data-field="crop_stage">',
+      '<option value="initial">Initial</option><option value="development">Development</option>',
+      '<option value="mid_season">Mid-season</option><option value="late_season">Late-season</option>',
+      '<option value="harvest">Harvest</option><option value="unknown">Unspecified</option></select></label>',
+      '<label class="zone-field"><span>Stage change</span><select data-field="stage_change_day">',
+      '<option value="">No change in 7 days</option><option value="1">From Day 1</option>',
+      '<option value="2">From Day 2</option><option value="3">From Day 3</option>',
+      '<option value="4">From Day 4</option><option value="5">From Day 5</option>',
+      '<option value="6">From Day 6</option><option value="7">From Day 7</option></select></label>',
+      '<label class="zone-field"><span>Next crop stage</span><select data-field="next_crop_stage">',
+      '<option value="development">Development</option><option value="mid_season">Mid-season</option>',
+      '<option value="late_season">Late-season</option><option value="harvest">Harvest</option>',
+      '<option value="initial">Initial</option></select></label>',
+      '<label class="zone-field"><span>Next stage Kc</span><input data-field="next_crop_coefficient" type="number" min="0.1" max="2.5" step="0.01" value="0.9"></label>'
+    ].join("");
+    stage.querySelector('[data-field="crop_stage"]').value = values.crop_stage || "mid_season";
+    stage.querySelector('[data-field="stage_change_day"]').value = values.stage_change_day ? String(values.stage_change_day) : "";
+    stage.querySelector('[data-field="next_crop_stage"]').value = values.next_crop_stage || "late_season";
+    stage.querySelector('[data-field="next_crop_coefficient"]').value = String(values.next_crop_coefficient ?? 0.9);
     const fields = document.createElement("div");
     fields.className = "zone-fields-grid";
     zoneFieldDefinitions.forEach(([key, label, unit, min, max, step]) => {
@@ -188,7 +210,8 @@
       wrapper.append(caption, inputWrap);
       fields.append(wrapper);
     });
-    card.append(heading, identity, fields);
+    card.append(heading, identity, stage, fields);
+    syncStageControls(card);
     card.querySelector('[data-field="zone_name"]').value = values.zone_name;
     card.querySelector('[data-field="crop_name"]').value = values.crop_name;
     card.querySelector('[data-field="priority"]').value = String(values.priority);
@@ -196,6 +219,198 @@
     updateZoneControls();
     return card;
   }
+
+
+  const forecastForm = byId("forecast-form");
+  const forecastButton = byId("forecast-button");
+  const forecastError = byId("forecast-error");
+  const weatherList = byId("weather-forecast-list");
+  const exportForecastButton = byId("export-forecast-button");
+  let latestForecast = null;
+
+  function syncStageControls(card) {
+    const stageDay = card.querySelector('[data-field="stage_change_day"]');
+    const nextStage = card.querySelector('[data-field="next_crop_stage"]');
+    const nextKc = card.querySelector('[data-field="next_crop_coefficient"]');
+    const active = Boolean(stageDay && stageDay.value);
+    nextStage.required = active;
+    nextKc.required = active;
+    nextStage.disabled = !active;
+    nextKc.disabled = !active;
+  }
+
+  function makeWeatherInput(dayIndex, field, label, value, max, step) {
+    const wrapper = document.createElement("label");
+    wrapper.className = "forecast-weather-field";
+    const caption = document.createElement("span");
+    caption.textContent = label;
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = String(max);
+    input.step = String(step);
+    input.required = true;
+    input.value = String(value);
+    input.dataset.weatherField = field;
+    input.dataset.dayIndex = String(dayIndex);
+    input.setAttribute("aria-label", "Day " + dayIndex + " " + label);
+    wrapper.append(caption, input);
+    return wrapper;
+  }
+
+  function buildWeatherInputs() {
+    const etoValues = [5.2, 5.3, 5.0, 4.8, 5.1, 5.4, 5.2];
+    const rainValues = [0, 0, 2, 0, 0, 1, 0];
+    for (let day = 1; day <= 7; day += 1) {
+      const row = document.createElement("div");
+      row.className = "forecast-weather-row";
+      const label = document.createElement("strong");
+      label.textContent = "DAY " + String(day).padStart(2, "0");
+      row.append(label);
+      row.append(
+        makeWeatherInput(day, "eto_mm_day", "ET₀ · mm/day", etoValues[day - 1], 30, 0.1),
+        makeWeatherInput(day, "effective_rain_mm", "Effective rain · mm", rainValues[day - 1], 500, 0.1)
+      );
+      weatherList.append(row);
+    }
+  }
+
+  function buildForecastPayload() {
+    const zones = Array.from(zoneList.querySelectorAll(".zone-card")).map((card) => {
+      const zone = { zone_id: card.dataset.zoneId };
+      card.querySelectorAll("[data-field]").forEach((field) => {
+        const key = field.dataset.field;
+        if (["eto_mm_day", "effective_rain_mm"].includes(key)) return;
+        if (key === "stage_change_day" && !field.value) return;
+        if (["next_crop_stage", "next_crop_coefficient"].includes(key)
+          && !card.querySelector('[data-field="stage_change_day"]').value) return;
+        zone[key] = field.type === "number"
+          ? Number(field.value)
+          : key === "priority" || key === "stage_change_day"
+            ? Number.parseInt(field.value, 10) : field.value;
+      });
+      return zone;
+    });
+    const weatherDays = Array.from(weatherList.querySelectorAll(".forecast-weather-row")).map((row, index) => {
+      const day = { day_index: index + 1 };
+      row.querySelectorAll("[data-weather-field]").forEach((field) => {
+        day[field.dataset.weatherField] = Number(field.value);
+      });
+      return day;
+    });
+    return { zones, weather_days: weatherDays };
+  }
+
+  function renderForecast(data) {
+    latestForecast = data;
+    byId("forecast-status").textContent = data.forecast_status.replaceAll("_", " ").toUpperCase();
+    byId("forecast-summary-title").textContent = data.forecast_status === "immediate_attention"
+      ? "One or more zones need immediate review"
+      : data.forecast_status === "trigger_expected"
+        ? "A trigger is projected within the next seven days"
+        : data.forecast_status === "approaching"
+          ? "Some zones are approaching their management trigger"
+          : "No zone is projected to reach its trigger";
+    byId("forecast-summary-message").textContent = data.message;
+    byId("forecast-immediate").textContent = String(data.immediate_zone_count);
+    byId("forecast-expected").textContent = String(data.trigger_within_horizon_zone_count);
+    byId("forecast-approaching").textContent = String(data.approaching_zone_count);
+    byId("forecast-volume").textContent = oneDecimal(data.recommended_gross_volume_m3);
+
+    const zoneBody = byId("forecast-zone-body");
+    zoneBody.replaceChildren();
+    data.zones.forEach((zone) => {
+      const row = document.createElement("tr");
+      addTableCell(row, zone.zone_name);
+      addTableCell(row, zone.crop_stage.replaceAll("_", " "));
+      addTableCell(row, zone.trigger_day_label || "Not within horizon");
+      addTableCell(row, oneDecimal(zone.final_projected_depletion_pct) + "%");
+      addTableCell(row, oneDecimal(zone.recommended_gross_volume_m3) + " m³");
+      addTableCell(row, zone.risk_status.replaceAll("_", " "), "table-status");
+      zoneBody.append(row);
+    });
+
+    const dayBody = byId("forecast-day-body");
+    dayBody.replaceChildren();
+    data.daily_outlook.forEach((day) => {
+      const weather = data.weather_days[day.day_index - 1];
+      const row = document.createElement("tr");
+      addTableCell(row, day.day_label);
+      addTableCell(row, oneDecimal(weather.eto_mm_day) + " mm");
+      addTableCell(row, oneDecimal(weather.effective_rain_mm) + " mm");
+      addTableCell(row, day.zones_at_or_above_trigger);
+      addTableCell(row, day.newly_triggered_zones);
+      addTableCell(row, oneDecimal(day.new_trigger_volume_m3) + " m³");
+      dayBody.append(row);
+    });
+    byId("forecast-assumptions").textContent = data.assumptions.join(" ");
+    exportForecastButton.disabled = data.zones.length === 0;
+  }
+
+  async function generateForecast(event) {
+    if (event) event.preventDefault();
+    forecastError.hidden = true;
+    forecastError.textContent = "";
+    if (!forecastForm.reportValidity() || !zonePlanForm.reportValidity()) return;
+    forecastButton.disabled = true;
+    forecastButton.querySelector("span:first-child").textContent = "Projecting water balance…";
+    try {
+      const response = await fetch("/api/forecast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(buildForecastPayload())
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "The forecast could not be calculated.");
+      renderForecast(data);
+      setApiState(true);
+    } catch (error) {
+      forecastError.textContent = error instanceof Error ? error.message : "Unable to reach the forecast engine.";
+      forecastError.hidden = false;
+      setApiState(false);
+    } finally {
+      forecastButton.disabled = false;
+      forecastButton.querySelector("span:first-child").textContent = "Run seven-day outlook";
+    }
+  }
+
+  function exportForecastCsv() {
+    if (!latestForecast || !latestForecast.zones.length) return;
+    const columns = [
+      "zone_id", "zone_name", "crop_name", "crop_stage", "day_index",
+      "crop_coefficient_used", "eto_mm_day", "crop_et_mm_day", "effective_rain_mm",
+      "projected_depletion_mm", "projected_depletion_pct", "trigger_threshold_mm", "status"
+    ];
+    const quote = (value) => '"' + String(value ?? "").replaceAll('"', '""') + '"';
+    const lines = [columns.join(",")];
+    latestForecast.zones.forEach((zone) => {
+      zone.daily.forEach((day) => {
+        const values = {
+          zone_id: zone.zone_id, zone_name: zone.zone_name, crop_name: zone.crop_name,
+          crop_stage: day.crop_stage, ...day
+        };
+        lines.push(columns.map((column) => quote(values[column])).join(","));
+      });
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "prime-seven-day-water-outlook.csv";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  forecastForm.addEventListener("submit", generateForecast);
+  exportForecastButton.addEventListener("click", exportForecastCsv);
+  zoneList.addEventListener("change", (event) => {
+    if (event.target.matches('[data-field="stage_change_day"]')) {
+      syncStageControls(event.target.closest(".zone-card"));
+    }
+  });
+  buildWeatherInputs();
 
   function updateZoneControls() {
     const count = zoneList.children.length;
@@ -212,6 +427,7 @@
       const zone = { zone_id: card.dataset.zoneId };
       card.querySelectorAll("[data-field]").forEach((field) => {
         const key = field.dataset.field;
+        if (["crop_stage", "stage_change_day", "next_crop_stage", "next_crop_coefficient"].includes(key)) return;
         zone[key] = field.tagName === "SELECT" && key === "priority"
           ? Number.parseInt(field.value, 10)
           : field.type === "number" ? Number(field.value) : field.value;
@@ -338,7 +554,7 @@
   }
 
   addZoneButton.addEventListener("click", () => createZoneCard({
-    zone_name: "New field zone", crop_name: "Wheat", priority: 3,
+    zone_name: "New field zone", crop_name: "Wheat", crop_stage: "mid_season", priority: 3,
     area_ha: 1, eto_mm_day: 5, crop_coefficient: 1.15, root_depth_m: 0.5,
     available_water_mm_m: 120, current_depletion_pct: 55,
     allowable_depletion_pct: 50, efficiency_pct: 85, effective_rain_mm: 0
@@ -357,13 +573,14 @@
       const coefficient = field.closest(".zone-card").querySelector('[data-field="crop_coefficient"]');
       if (option.dataset.kc) coefficient.value = option.dataset.kc;
     }
+    if (field.matches('[data-field="stage_change_day"]')) syncStageControls(field.closest(".zone-card"));
   });
   zonePlanForm.addEventListener("submit", generatePlan);
   exportPlanButton.addEventListener("click", exportPlanCsv);
   [
-    { zone_name: "North field", crop_name: "Wheat", priority: 4, area_ha: 1.2, eto_mm_day: 5.2, crop_coefficient: 1.15, root_depth_m: 0.6, available_water_mm_m: 140, current_depletion_pct: 58, allowable_depletion_pct: 50, efficiency_pct: 85, effective_rain_mm: 0 },
-    { zone_name: "South field", crop_name: "Maize", priority: 5, area_ha: 0.8, eto_mm_day: 5.4, crop_coefficient: 1.2, root_depth_m: 0.55, available_water_mm_m: 125, current_depletion_pct: 64, allowable_depletion_pct: 50, efficiency_pct: 88, effective_rain_mm: 0 },
-    { zone_name: "Orchard block", crop_name: "Vegetables", priority: 2, area_ha: 1.4, eto_mm_day: 4.8, crop_coefficient: 1.05, root_depth_m: 0.7, available_water_mm_m: 135, current_depletion_pct: 38, allowable_depletion_pct: 50, efficiency_pct: 82, effective_rain_mm: 1 }
+    { zone_name: "North field", crop_name: "Wheat", crop_stage: "mid_season", priority: 4, area_ha: 1.2, eto_mm_day: 5.2, crop_coefficient: 1.15, root_depth_m: 0.6, available_water_mm_m: 140, current_depletion_pct: 58, allowable_depletion_pct: 50, efficiency_pct: 85, effective_rain_mm: 0 },
+    { zone_name: "South field", crop_name: "Maize", crop_stage: "development", priority: 5, area_ha: 0.8, eto_mm_day: 5.4, crop_coefficient: 1.2, root_depth_m: 0.55, available_water_mm_m: 125, current_depletion_pct: 64, allowable_depletion_pct: 50, efficiency_pct: 88, effective_rain_mm: 0 },
+    { zone_name: "Orchard block", crop_name: "Vegetables", crop_stage: "mid_season", priority: 2, area_ha: 1.4, eto_mm_day: 4.8, crop_coefficient: 1.05, root_depth_m: 0.7, available_water_mm_m: 135, current_depletion_pct: 38, allowable_depletion_pct: 50, efficiency_pct: 82, effective_rain_mm: 1 }
   ].forEach(createZoneCard);
 
   cropSelect.addEventListener("change", () => {

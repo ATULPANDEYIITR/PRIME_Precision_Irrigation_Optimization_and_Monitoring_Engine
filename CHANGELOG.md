@@ -2,6 +2,19 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.2.0] - 2026-12-24
+
+### Added
+- Seven-day multi-zone root-zone water-balance projection through /api/forecast.
+- Daily ETc, rainfall, projected depletion, trigger margin and first-trigger refill estimate.
+- Operator-defined crop-stage transitions with explicitly supplied next-stage Kc values.
+- Forecast risk register, daily roll-up and CSV export in the dashboard.
+- Forecast validation, unit tests and HTTP integration coverage.
+
+### Notes
+- Forecast weather values are operator-supplied scenario inputs; no live weather provider or sensor integration is included.
+- The forecast simulates a no-irrigation trajectory and is a planning aid, not a controller command.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

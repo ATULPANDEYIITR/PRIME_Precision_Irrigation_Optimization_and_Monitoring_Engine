@@ -28,12 +28,24 @@
 - [x] Added 13 dedicated planner tests and API integration coverage.
 - [x] Added dashboard controls for dynamic zone entry, crop presets, priority, resource constraints, schedule and zone outcome tables, and CSV export.
 - [x] Updated API and operating documentation to describe model and scheduler assumptions.
+- [x] Verified final multi-zone dashboard commit `91e2988e95c3159add85536bf06c714388a2f6a3` with GitHub Actions run 51502244005: all six jobs passed.
 
 ## Advanced phase verification
 
-- Core scheduler commit: 87cbb4f5d35bcb26027162fd0c76929561173555.
-- GitHub Actions run 8 was triggered for the core commit. The C++ build and native tests passed; the Python, frontend and container jobs were still queued/in progress when the dashboard work was prepared.
-- Final dashboard and documentation commit verification is pending the CI run associated with the final main commit.
+- Core scheduler commit: 87cbb4f5d35bcb26027162fd0c76929561173555; all six jobs passed on run 51501876622.
+- Final multi-zone dashboard commit: 91e2988e95c3159add85536bf06c714388a2f6a3; all six jobs passed on run 51502244005.
+- Verified Python 3.11, 3.12 and 3.13 suites, C++17 configure/build/CTest, frontend syntax and repository hygiene, and container build/runtime smoke test on the final multi-zone commit.
+
+## Seven-day forecast phase
+
+- [x] Added `prime_engine/forecast.py` for seven ordered days across 1–30 field zones.
+- [x] Added daily root-zone depletion, ETc, effective rainfall and trigger margin calculations.
+- [x] Added immediate/within-horizon/approaching risk states and first-trigger refill estimates.
+- [x] Added optional crop-stage transition with operator-supplied next-stage coefficient applied from the selected day.
+- [x] Added `POST /api/forecast`, strict weather/zone validation and 11 forecast-focused unit tests plus HTTP endpoint coverage.
+- [x] Added dashboard weather inputs, stage controls, zone risk register, daily outlook table and forecast CSV export.
+- [x] Updated README, PLAN and CHANGELOG with forecast assumptions and API contract.
+- [ ] Verify the forecast-phase commit with the full CI matrix.
 
 ## Operating assumptions and limits
 
@@ -42,12 +54,13 @@
 - Priority is operator-defined: 5 is highest. Equal priorities are ordered by projected depletion and then zone ID.
 - The scheduler assumes one pump, constant delivery flow and sequential zone operation. It is not a hydraulic model and does not simulate pipe pressure, friction losses, distribution uniformity or simultaneous pumps.
 - Partial allocation is reported as partial; unallocated water is not silently presented as completed irrigation.
-- The dashboard and API do not claim live sensors, forecast data or automatic actuator control.
+- The seven-day forecast is a manual scenario projection, not a live weather service, forecast-provider integration or sensor feed; no irrigation is applied during its simulated horizon.
+- The dashboard and API do not claim live sensors, automatic actuator control or measured delivery.
 - The API has no authentication. Keep it local or behind a trusted reverse proxy with TLS and authentication before shared exposure.
 
 ## Remaining external actions / limitations
 
-- [ ] Confirm the final advanced-phase GitHub Actions run is fully green.
+- [x] Confirm final multi-zone phase GitHub Actions run 51502244005 is fully green.
 - [ ] Create backup and release tags. The connected GitHub interface in this session does not expose a tag-creation operation.
 - [ ] Deploy to a live host. No hosting target or deployment credentials were supplied.
 - [ ] Perform a local workstation fresh-clone check. CI performs clean GitHub checkouts; local outbound GitHub DNS access is unavailable in this runtime.
@@ -63,3 +76,5 @@
 - cbcbfa3ff78c29e47ad060497d4d2ccea755d5ac — local-only deployment documentation.
 - 75ad4df602e305682481661af3711ce1f0877f35 — final green CI verification record.
 - 87cbb4f5d35bcb26027162fd0c76929561173555 — multi-zone scheduling engine and API.
+
+- 91e2988e95c3159add85536bf06c714388a2f6a3 — multi-zone operations dashboard; all six CI jobs passed (run 51502244005).

@@ -14,6 +14,8 @@ The project is deliberately transparent: the model exposes its assumptions, vali
 - Plans up to 30 field zones against a daily water budget, pump delivery rate and operating window.
 - Ranks zones using operator priority and projected depletion, with explicit partial allocations and deferred demand when resources are constrained.
 - Exports the proposed multi-zone schedule as CSV from the dashboard.
+- Projects a seven-day root-zone water balance across the configured zones using supplied daily ET₀ and effective-rain assumptions.
+- Identifies immediate and expected trigger dates, approaching zones, crop-stage transitions and first-trigger refill estimates.
 - Provides a responsive dashboard, JSON API and native C++17 CLI using the same calculation model.
 - Includes validation, API integration tests, C++ tests, CI and a non-root container setup.
 
@@ -134,6 +136,49 @@ The scheduler calculates each zone recommendation, then allocates water to trigg
 
 `operating_start_hour` is decimal local time (for example, 6.5 means 06:30). The operating window must end by 24:00; overnight windows are not supported. This planner does not model pipe hydraulics, pressure, distribution uniformity, concurrent pumps or automatic valve control. Its output is an operational planning proposal, not a controller command.
 
+### Seven-day multi-zone water outlook
+
+    POST /api/forecast
+    Content-Type: application/json
+
+Example request:
+
+    {
+      "zones": [
+        {
+          "zone_id": "north",
+          "zone_name": "North field",
+          "crop_name": "Wheat",
+          "priority": 4,
+          "area_ha": 1.0,
+          "crop_coefficient": 1.15,
+          "root_depth_m": 0.6,
+          "available_water_mm_m": 140,
+          "allowable_depletion_pct": 50,
+          "current_depletion_pct": 42,
+          "efficiency_pct": 85,
+          "crop_stage": "mid_season"
+        }
+      ],
+      "weather_days": [
+        {"day_index": 1, "eto_mm_day": 5.2, "effective_rain_mm": 0},
+        {"day_index": 2, "eto_mm_day": 5.3, "effective_rain_mm": 0},
+        {"day_index": 3, "eto_mm_day": 5.0, "effective_rain_mm": 2},
+        {"day_index": 4, "eto_mm_day": 4.8, "effective_rain_mm": 0},
+        {"day_index": 5, "eto_mm_day": 5.1, "effective_rain_mm": 0},
+        {"day_index": 6, "eto_mm_day": 5.4, "effective_rain_mm": 1},
+        {"day_index": 7, "eto_mm_day": 5.2, "effective_rain_mm": 0}
+      ]
+    }
+
+The forecast accepts 1–30 zone profiles and exactly seven ordered daily weather records. A zone uses its measured or operator-entered soil/crop fields: field area, stage-specific crop coefficient, effective root depth, available water capacity, allowable and current depletion, application efficiency, and crop stage. Priority and crop name are optional metadata. Valid crop-stage labels are initial, development, mid_season, late_season, harvest, and unknown.
+
+To model a planned growth-stage change, add stage_change_day (1–7), next_crop_stage, and next_crop_coefficient to that zone. The supplied next-stage coefficient is applied beginning on the selected day. PRIME does not invent crop-stage coefficients; use locally validated agronomic values.
+
+The output reports each zone's daily projected depletion, ETc, effective rainfall, trigger margin and crop coefficient used. It also identifies zones already at the trigger (Now), the first future trigger day, approaching zones, a daily trigger roll-up and an estimated gross refill volume at the first trigger. The refill estimate assumes a return to field capacity and the declared application efficiency.
+
+This is a no-irrigation trajectory: irrigation events are not applied during the seven-day simulation. ET₀ and effective rainfall are manual scenario inputs, not a live weather forecast. The model does not simulate forecast uncertainty, runoff, infiltration limits, deep percolation, capillary rise, hydraulic constraints or automatic controller operation. Use the outlook as a planning aid and refresh it with local observations.
+
 ## Input ranges
 
 | Parameter | Accepted range | Unit |
@@ -178,11 +223,12 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 - prime_engine/model.py — input validation and deterministic water-balance calculations.
 - prime_engine/server.py — HTTP routes, static asset serving and security headers.
 - prime_engine/planner.py — bounded multi-zone ranking and constraint-aware schedule allocation.
+- prime_engine/forecast.py — seven-day multi-zone water-balance projection and crop-stage transition handling.
 - web/ — responsive dashboard.
 - cpp/ — C++17 model and native tests.
 - main.py — Python server entry point.
 - main.cpp — native CLI entry point.
-- tests/ — Python model, multi-zone planner and HTTP integration tests.
+- tests/ — Python model, multi-zone planner, seven-day forecast and HTTP integration tests.
 - .github/workflows/ci.yml — automated quality checks.
 
 ## Security and operational notes
