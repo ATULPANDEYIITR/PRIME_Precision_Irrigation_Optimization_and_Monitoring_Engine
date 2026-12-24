@@ -129,7 +129,7 @@ The image runs the standard-library server as a non-root user. It uses a read-on
 
     docker compose up --build -d
 
-Then open http://127.0.0.1:8080. Set PRIME_PUBLISHED_PORT in .env to change the host port. Example environment settings are in .env.example.
+Then open http://127.0.0.1:8080. Compose binds the published port to 127.0.0.1 by default so the unauthenticated API is not exposed on every host interface. Set PRIME_PUBLISHED_PORT in .env to change the local host port. Example environment settings are in .env.example. For shared access, explicitly configure a trusted reverse proxy with TLS and authentication.
 
 For production internet exposure, terminate TLS at a reverse proxy, apply network-level access controls and configure operational monitoring. The included container is a secure baseline, not a complete managed hosting platform.
 

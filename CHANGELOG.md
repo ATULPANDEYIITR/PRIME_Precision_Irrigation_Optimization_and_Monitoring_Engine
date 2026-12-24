@@ -12,4 +12,5 @@ All notable changes to PRIME are documented here.
 - Python unit and HTTP integration tests.
 - GitHub Actions CI for Python 3.11–3.13 and C++17.
 - Hardened non-root Docker image and Compose deployment configuration.
+- Bound the default Compose-published port to localhost to reduce accidental network exposure.
 - Setup, API, equations, input limits, architecture and security documentation.

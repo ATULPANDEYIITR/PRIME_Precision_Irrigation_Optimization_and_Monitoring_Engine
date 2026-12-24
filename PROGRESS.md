@@ -4,7 +4,7 @@
 
 - Repository: ATULPANDEYIITR/PRIME_Precision_Irrigation_Optimization_and_Monitoring_Engine
 - Target branch: main
-- Latest implementation commit: 6e8de15d1ec78f1d9e8d8f6b9aa8e6818d5369d1
+- Latest application/deployment hardening commit: 832de5bea0593090091c40c061754fe4f96a5fc6
 - Baseline commit: c09d367ee00098357fdc85052a4555bb33a9b610
 - Backup branch: backup-before-agent (points to the baseline commit)
 - Default branch permissions: admin and push confirmed for the connected GitHub account.
@@ -20,6 +20,7 @@
 - [x] Added Python model unit tests and HTTP integration tests for normal and invalid requests.
 - [x] Added GitHub Actions coverage for Python 3.11, 3.12 and 3.13, C++17, frontend syntax, whitespace and container build/runtime.
 - [x] Added non-root, read-only-capable Docker configuration and Compose deployment.
+- [x] Bound the default Compose-published port to localhost to avoid exposing the unauthenticated API on all host interfaces.
 - [x] Updated README, .env.example, .gitignore, CHANGELOG, PLAN, PROGRESS and SECURITY documentation.
 - [x] Fixed the integration-test ephemeral-port issue without relaxing configured application port validation.
 - [x] Verified the final implementation commit with a fresh GitHub Actions checkout and green CI run.
@@ -57,3 +58,4 @@
 - 3da02ccd3f4409c7d9e869a74019831e9366cefc — feat: deliver precision irrigation planning engine.
 - 3baca9e4abc04b40641e91a1f921c69c4dd36544 — fix: support ephemeral test ports and harden container healthcheck.
 - 6e8de15d1ec78f1d9e8d8f6b9aa8e6818d5369d1 — ci: verify frontend and hardened container runtime.
+- 832de5bea0593090091c40c061754fe4f96a5fc6 — fix: bind compose service to localhost by default.

@@ -30,4 +30,5 @@
 - Use the Python standard library for deterministic, dependency-free setup.
 - Keep the C++ target as a real CLI calculator.
 - Treat crop presets and soil values as editable reference inputs. Local crop stage and measured field conditions govern use.
+- Bind the default Compose-published port to localhost; require an explicitly configured trusted reverse proxy and authentication for shared exposure.
 - The model is not a substitute for agronomic validation. It does not forecast weather, runoff, deep percolation, capillary rise or spatial variability.
