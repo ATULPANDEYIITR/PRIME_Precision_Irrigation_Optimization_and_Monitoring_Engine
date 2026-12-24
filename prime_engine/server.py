@@ -8,9 +8,10 @@ from urllib.parse import urlsplit
 
 from prime_engine import __version__
 from prime_engine.model import InputError, IrrigationInput, calculate_recommendation
+from prime_engine.planner import calculate_multi_zone_plan
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
-MAX_BODY_BYTES = 16 * 1024
+MAX_BODY_BYTES = 64 * 1024
 STATIC_ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
@@ -65,7 +66,8 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
         self._send_bytes(200, content_type, body)
 
     def do_POST(self) -> None:
-        if urlsplit(self.path).path != "/api/recommendation":
+        path = urlsplit(self.path).path
+        if path not in {"/api/recommendation", "/api/plan"}:
             self._send_json(404, {"error": "Route not found."})
             return
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
@@ -81,11 +83,14 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": "A valid Content-Length header is required."})
             return
         if length > MAX_BODY_BYTES:
-            self._send_json(413, {"error": "Request body exceeds the 16 KB limit."})
+            self._send_json(413, {"error": "Request body exceeds the 64 KB limit."})
             return
         try:
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
-            result = calculate_recommendation(IrrigationInput.from_payload(payload))
+            if path == "/api/plan":
+                result = calculate_multi_zone_plan(payload)
+            else:
+                result = calculate_recommendation(IrrigationInput.from_payload(payload)).to_dict()
         except UnicodeDecodeError:
             self._send_json(400, {"error": "Request body must be valid UTF-8."})
         except json.JSONDecodeError:
@@ -95,7 +100,7 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
         except (OverflowError, ValueError):
             self._send_json(400, {"error": "Request contains an invalid numeric value."})
         else:
-            self._send_json(200, result.to_dict())
+            self._send_json(200, result)
 
     def log_message(self, fmt: str, *args: object) -> None:
         # Standard access logging never includes request bodies or field data.

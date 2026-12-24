@@ -11,6 +11,15 @@ VALID = {
     "allowable_depletion_pct": 50, "current_depletion_pct": 60,
     "efficiency_pct": 85, "effective_rain_mm": 0,
 }
+PLAN = {
+    "zones": [{
+        "zone_id": "north", "zone_name": "North field", "priority": 4, **VALID
+    }],
+    "water_budget_m3": 1000,
+    "pump_capacity_m3_per_hour": 50,
+    "operating_start_hour": 6,
+    "operating_hours": 8,
+}
 
 
 class ServerIntegrationTests(unittest.TestCase):
@@ -48,6 +57,26 @@ class ServerIntegrationTests(unittest.TestCase):
             self.assertIn(data["status"], {"irrigate_now", "monitor"})
             self.assertIn("gross_volume_m3", data)
 
+    def test_multi_zone_planning_endpoint(self):
+        request = Request(
+            self.base_url + "/api/plan", data=json.dumps(PLAN).encode(),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        with urlopen(request, timeout=3) as response:
+            data = json.loads(response.read())
+            self.assertEqual(data["zone_count"], 1)
+            self.assertIn(data["plan_status"], {"fully_scheduled", "constrained"})
+            self.assertIn("schedule", data)
+
+    def test_invalid_multi_zone_plan_returns_400(self):
+        request = Request(
+            self.base_url + "/api/plan", data=json.dumps({"zones": []}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        with self.assertRaises(HTTPError) as error:
+            urlopen(request, timeout=3)
+        self.assertEqual(error.exception.code, 400)
+
     def test_invalid_json_returns_400(self):
         request = Request(
             self.base_url + "/api/recommendation", data=b"{invalid",
@@ -68,7 +97,7 @@ class ServerIntegrationTests(unittest.TestCase):
 
     def test_oversized_payload_returns_413(self):
         request = Request(
-            self.base_url + "/api/recommendation", data=b" " * 17000,
+            self.base_url + "/api/recommendation", data=b" " * 70000,
             headers={"Content-Type": "application/json"}, method="POST",
         )
         with self.assertRaises(HTTPError) as error:
