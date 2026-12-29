@@ -17,7 +17,7 @@ from prime_engine.telemetry import RequestMetrics, normalize_method, normalize_r
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 64 * 1024
-REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\\Z")
+REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 STATIC_ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),

@@ -100,3 +100,9 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added tests for valid-ID echo, invalid-ID replacement, error-body correlation and query-string log redaction.
 - [x] Updated API, security and release documentation; incremented application version to 1.4.0.
 - [ ] Validate this commit through the updated pull-request CI run.
+
+## Follow-up code review correction — 2026-12-29
+
+- [x] Corrected the request-ID regular-expression end anchor found during remote source review.
+- [x] Added the missing JSON test import required by API error-correlation coverage.
+- [ ] Re-run and verify the pull-request CI matrix.
