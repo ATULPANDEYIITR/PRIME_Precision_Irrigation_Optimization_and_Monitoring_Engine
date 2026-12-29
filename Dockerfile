@@ -5,13 +5,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PRIME_HOST=0.0.0.0 \
     PRIME_PORT=8080
 
+ENV PRIME_DATABASE_PATH=/tmp/prime.sqlite3
+
 WORKDIR /app
 COPY main.py ./main.py
 COPY prime_engine ./prime_engine
 COPY web ./web
 
 RUN useradd --system --uid 10001 --create-home prime \
-    && chown -R prime:prime /app
+    && mkdir -p /data \
+    && chown -R prime:prime /app /data
 USER 10001:10001
 
 EXPOSE 8080

@@ -57,6 +57,7 @@ Optional environment variables:
 
 - PRIME_HOST — bind address; defaults to 127.0.0.1.
 - PRIME_PORT — TCP port; defaults to 8080 and must be between 1 and 65535.
+- PRIME_DATABASE_PATH — SQLite database path; defaults to `.data/prime.sqlite3`.
 
 To expose the service on a network, set PRIME_HOST to 0.0.0.0 and place it behind an appropriately configured reverse proxy or trusted network boundary.
 
@@ -83,6 +84,17 @@ Returns service status and application version.
     GET /api/metrics
 
 Returns Prometheus text-format counters for completed HTTP requests and latency histograms grouped by a bounded set of method and route labels. Unknown paths are grouped as `/unmatched`; query strings, request bodies and field identifiers are excluded from labels. The metrics registry is in memory and resets when the process restarts. The endpoint is intended for trusted local or reverse-proxy monitoring and does not add authentication to the API. Responses also include an `X-Request-ID` header; a valid caller-supplied ID is preserved, otherwise PRIME generates a random ID. API validation errors include the same ID in their JSON body.
+
+### Run history
+
+Each successful recommendation, multi-zone plan and seven-day forecast is stored in a versioned SQLite database. The calculation response includes `record_id` and `recorded_at`.
+
+    GET /api/history?run_type=recommendation&limit=20
+    GET /api/history/{record_id}
+
+The list endpoint accepts an optional `run_type` filter (recommendation, plan or forecast) and a limit from 1 to 100. The detail endpoint returns the original request and complete model result. SQLite `PRAGMA user_version` tracks schema changes; an unknown newer schema is rejected rather than silently downgraded.
+
+History contains operator-submitted field inputs and calculated outputs. Keep the API on localhost or behind a trusted reverse proxy with authentication and access controls before shared exposure. Back up the database with a SQLite-aware consistent snapshot that accounts for WAL state.
 
 ### Irrigation recommendation
 
@@ -216,7 +228,7 @@ GitHub Actions runs the Python suite on Python 3.11, 3.12 and 3.13, and builds/t
 
 ## Docker deployment
 
-The image runs the standard-library server as a non-root user. It uses a read-only root filesystem, a small temporary filesystem, dropped Linux capabilities and a health check.
+The image runs the standard-library server as a non-root user. It uses a read-only root filesystem, a small temporary filesystem, dropped Linux capabilities and a health check. Docker Compose mounts a named volume at `/data` for durable SQLite run history; direct `docker run` uses `/tmp` unless `PRIME_DATABASE_PATH` is overridden.
 
     docker compose up --build -d
 
@@ -229,13 +241,14 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 - prime_engine/model.py — input validation and deterministic water-balance calculations.
 - prime_engine/server.py — HTTP routes, static asset serving, security headers and request instrumentation.
 - prime_engine/telemetry.py — thread-safe, bounded-cardinality Prometheus counters and latency histograms.
+- prime_engine/store.py — SQLite run-history repository with schema versioning and safe JSON serialization.
 - prime_engine/planner.py — bounded multi-zone ranking and constraint-aware schedule allocation.
 - prime_engine/forecast.py — seven-day multi-zone water-balance projection and crop-stage transition handling.
 - web/ — responsive dashboard.
 - cpp/ — C++17 model and native tests.
 - main.py — Python server entry point.
 - main.cpp — native CLI entry point.
-- tests/ — Python model, multi-zone planner, seven-day forecast and HTTP integration tests.
+- tests/ — Python model, planner, forecast, SQLite repository, history API and HTTP integration tests.
 - .github/workflows/ci.yml — automated quality checks.
 
 ## Security and operational notes
@@ -246,7 +259,7 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 - Access logs use normalized method/route/status fields and a request ID; raw request targets, query strings and request bodies are not logged.
 - Request bodies and field data are not written to metric labels.
 - `/api/metrics` exposes bounded operational counters and latency histograms; it is in-memory and intended for trusted monitoring access.
-- There is no authentication layer. Keep the service on localhost or a trusted network unless authentication and suitable perimeter controls are added.
+- The API has no authentication layer. Run history contains original scenario inputs and calculated outputs; keep the service on localhost or behind a trusted, authenticated reverse proxy before shared exposure.
 - No sensor, weather or irrigation-controller integration is implied. The dashboard reports model outputs only.
 
 See SECURITY.md for vulnerability reporting guidance and PLAN.md for project milestones.

@@ -19,6 +19,8 @@ _METRIC_ROUTES = frozenset({
     "/api/recommendation",
     "/api/plan",
     "/api/forecast",
+    "/api/history",
+    "/api/history/{record_id}",
 })
 _METRIC_METHODS = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"})
 _DURATION_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0)
@@ -33,6 +35,10 @@ def normalize_method(method: str) -> str:
 def normalize_route(path: str) -> str:
     """Map a request target to a known route without query-string data."""
     candidate = path.split("?", 1)[0] if isinstance(path, str) else ""
+    if candidate.startswith("/api/history/") and candidate.count("/") == 3:
+        record_id = candidate.rsplit("/", 1)[-1]
+        if len(record_id) == 32 and all(character in "0123456789abcdef" for character in record_id):
+            return "/api/history/{record_id}"
     return candidate if candidate in _METRIC_ROUTES else "/unmatched"
 
 

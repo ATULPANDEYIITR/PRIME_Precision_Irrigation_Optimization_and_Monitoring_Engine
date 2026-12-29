@@ -4,6 +4,7 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from prime_engine.server import create_server
+from prime_engine.store import RunStore
 
 VALID = {
     "area_ha": 1, "eto_mm_day": 5, "crop_coefficient": 1.1,
@@ -37,7 +38,8 @@ PLAN = {
 class ServerIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = create_server("127.0.0.1", 0)
+        cls.store = RunStore(":memory:")
+        cls.server = create_server("127.0.0.1", 0, run_store=cls.store)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
         cls.base_url = f"http://127.0.0.1:{cls.server.server_address[1]}"
@@ -47,11 +49,13 @@ class ServerIntegrationTests(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
         cls.thread.join(timeout=2)
+        cls.store.close()
 
     def test_health_endpoint_and_security_headers(self):
         with urlopen(self.base_url + "/api/health", timeout=3) as response:
             data = json.loads(response.read())
             self.assertEqual(data["status"], "ok")
+            self.assertEqual(data["database"], "ok")
             self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
             self.assertEqual(response.headers["X-Frame-Options"], "DENY")
 

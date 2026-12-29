@@ -8,6 +8,7 @@ from urllib.request import Request, urlopen
 
 from http.server import BaseHTTPRequestHandler
 from prime_engine.server import PrimeRequestHandler, create_server
+from prime_engine.store import RunStore
 from prime_engine.telemetry import RequestMetrics
 
 
@@ -72,7 +73,8 @@ class RequestMetricsTests(unittest.TestCase):
 class MetricsEndpointIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = create_server("127.0.0.1", 0)
+        cls.store = RunStore(":memory:")
+        cls.server = create_server("127.0.0.1", 0, run_store=cls.store)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
         cls.base_url = f"http://127.0.0.1:{cls.server.server_address[1]}"
@@ -82,6 +84,7 @@ class MetricsEndpointIntegrationTests(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
         cls.thread.join(timeout=2)
+        cls.store.close()
 
     def test_metrics_endpoint_returns_prometheus_text_and_security_headers(self):
         with urlopen(self.base_url + "/api/health?field_name=restricted", timeout=3) as response:

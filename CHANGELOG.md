@@ -2,6 +2,20 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.5.0] - 2026-12-29
+
+### Added
+- Versioned SQLite repository for persisted recommendation, plan and forecast runs.
+- `GET /api/history` with run-type filtering and bounded result limits.
+- `GET /api/history/{record_id}` for retrieving an individual stored request/result pair.
+- Record IDs and UTC timestamps in successful calculation responses.
+- Schema migration, restart durability, concurrency and history API integration tests.
+- Named Docker Compose volume for persistent SQLite storage.
+
+### Notes
+- The default local database is `.data/prime.sqlite3`; set `PRIME_DATABASE_PATH` to choose another location.
+- Run history contains submitted field inputs and model outputs. Network exposure still requires authentication and access control at a trusted perimeter.
+
 ## [1.4.0] - 2026-12-29
 
 ### Added

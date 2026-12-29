@@ -7,17 +7,19 @@ import time
 from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from prime_engine import __version__
 from prime_engine.model import InputError, IrrigationInput, calculate_recommendation
 from prime_engine.planner import calculate_multi_zone_plan
 from prime_engine.forecast import calculate_seven_day_forecast
 from prime_engine.telemetry import RequestMetrics, normalize_method, normalize_route
+from prime_engine.store import RunStore, StoreError
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 64 * 1024
 REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
+HISTORY_ID_PATTERN = re.compile(r"[0-9a-f]{32}\Z")
 STATIC_ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
@@ -89,12 +91,48 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlsplit(self.path).path
+        if path == "/api/history":
+            query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+            if len(query.get("run_type", [])) > 1 or len(query.get("limit", [])) > 1:
+                self._send_json(400, {"error": "History filters must be supplied at most once."})
+                return
+            run_type = query.get("run_type", [None])[0]
+            try:
+                limit = int(query.get("limit", ["20"])[0])
+                records = self.server.run_store.list_runs(run_type, limit)
+            except ValueError as exc:
+                self._send_json(400, {"error": str(exc)})
+            except StoreError:
+                self._send_json(503, {"error": "Run history is temporarily unavailable."})
+            else:
+                self._send_json(200, {"count": len(records), "limit": limit, "runs": records})
+            return
+        if path.startswith("/api/history/"):
+            record_id = path.rsplit("/", 1)[-1]
+            if path.count("/") != 3 or not HISTORY_ID_PATTERN.fullmatch(record_id):
+                self._send_json(404, {"error": "Run record not found."})
+                return
+            try:
+                record = self.server.run_store.get_run(record_id)
+            except StoreError:
+                self._send_json(503, {"error": "Run history is temporarily unavailable."})
+                return
+            if record is None:
+                self._send_json(404, {"error": "Run record not found."})
+            else:
+                self._send_json(200, record)
+            return
         if path == "/api/metrics":
             body = REQUEST_METRICS.render_prometheus().encode("utf-8")
             self._send_bytes(200, "text/plain; version=0.0.4; charset=utf-8", body)
             return
         if path == "/api/health":
-            self._send_json(200, {"status": "ok", "service": "PRIME", "version": __version__})
+            try:
+                self.server.run_store.ping()
+            except StoreError:
+                self._send_json(503, {"status": "degraded", "service": "PRIME", "version": __version__, "database": "unavailable"})
+            else:
+                self._send_json(200, {"status": "ok", "service": "PRIME", "version": __version__, "database": "ok"})
             return
         asset = STATIC_ASSETS.get(path)
         if asset is None:
@@ -145,7 +183,20 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
         except (OverflowError, ValueError):
             self._send_json(400, {"error": "Request contains an invalid numeric value."})
         else:
-            self._send_json(200, result)
+            run_type = {
+                "/api/recommendation": "recommendation",
+                "/api/plan": "plan",
+                "/api/forecast": "forecast",
+            }[path]
+            try:
+                record = self.server.run_store.save_run(run_type, payload, result)
+            except (StoreError, ValueError):
+                self._send_json(503, {"error": "The irrigation result could not be stored."})
+                return
+            self._send_json(
+                200,
+                {**result, "record_id": record["id"], "recorded_at": record["created_at"]},
+            )
 
     def log_message(self, fmt: str, *args: object) -> None:
         # Never forward the raw request line: it can contain secrets in query strings.
@@ -173,7 +224,11 @@ def _port_from_environment() -> int:
     return port
 
 
-def create_server(host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
+def create_server(
+    host: str | None = None,
+    port: int | None = None,
+    run_store: RunStore | None = None,
+) -> ThreadingHTTPServer:
     bind_host = host if host is not None else os.environ.get("PRIME_HOST", "127.0.0.1")
     bind_port = port if port is not None else _port_from_environment()
     if not bind_host.strip():
@@ -181,9 +236,16 @@ def create_server(host: str | None = None, port: int | None = None) -> Threading
     # Port 0 is intentionally supported for ephemeral local test servers.
     if not 0 <= bind_port <= 65535:
         raise ValueError("Port must be between 0 and 65535.")
-    server = ThreadingHTTPServer((bind_host, bind_port), PrimeRequestHandler)
+    store = run_store if run_store is not None else RunStore.from_environment()
+    try:
+        server = ThreadingHTTPServer((bind_host, bind_port), PrimeRequestHandler)
+    except OSError:
+        if run_store is None:
+            store.close()
+        raise
     server.daemon_threads = True
     server.request_queue_size = 64
+    server.run_store = store
     return server
 
 
@@ -197,6 +259,7 @@ def main() -> None:
         print("\nStopping PRIME.")
     finally:
         server.server_close()
+        server.run_store.close()
 
 
 if __name__ == "__main__":

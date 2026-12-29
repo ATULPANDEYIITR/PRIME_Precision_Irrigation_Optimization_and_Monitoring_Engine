@@ -106,3 +106,15 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Corrected the request-ID regular-expression end anchor found during remote source review.
 - [x] Added the missing JSON test import required by API error-correlation coverage.
 - [ ] Re-run and verify the pull-request CI matrix.
+
+## SQLite run-history milestone — 2026-12-29
+
+- [x] Added a standard-library SQLite repository with schema versioning, WAL mode for file databases and bounded run types.
+- [x] Added durable storage for successful recommendation, multi-zone plan and seven-day forecast requests/results.
+- [x] Added `GET /api/history` filtering with a bounded 1–100 result limit.
+- [x] Added `GET /api/history/{record_id}` for request/result traceability.
+- [x] Added record IDs and UTC timestamps to successful calculation responses.
+- [x] Added database readiness to the health endpoint and persistent Compose volume configuration.
+- [x] Added repository, restart-durability, concurrency, schema-version and API integration tests.
+- [ ] Validate the feature through all GitHub Actions jobs.
+- [ ] Review the container storage layout and health behavior after CI.
