@@ -92,7 +92,7 @@ Each successful recommendation, multi-zone plan and seven-day forecast is stored
     GET /api/history?run_type=recommendation&limit=20
     GET /api/history/{record_id}
 
-The list endpoint accepts an optional `run_type` filter (recommendation, plan or forecast) and a limit from 1 to 100. The detail endpoint returns the original request and complete model result. SQLite `PRAGMA user_version` tracks schema changes; an unknown newer schema is rejected rather than silently downgraded.
+The dashboard includes a recent-runs table with type filtering and record-detail inspection. The list endpoint accepts an optional `run_type` filter (recommendation, plan or forecast) and a limit from 1 to 100. The detail endpoint returns the original request and complete model result. SQLite `PRAGMA user_version` tracks schema changes; an unknown newer schema is rejected rather than silently downgraded.
 
 History contains operator-submitted field inputs and calculated outputs. Keep the API on localhost or behind a trusted reverse proxy with authentication and access controls before shared exposure. Back up the database with a SQLite-aware consistent snapshot that accounts for WAL state.
 
@@ -244,7 +244,8 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 - prime_engine/store.py — SQLite run-history repository with schema versioning and safe JSON serialization.
 - prime_engine/planner.py — bounded multi-zone ranking and constraint-aware schedule allocation.
 - prime_engine/forecast.py — seven-day multi-zone water-balance projection and crop-stage transition handling.
-- web/ — responsive dashboard.
+- web/ — responsive scenario, multi-zone, forecast and persisted-run history dashboard.
+- web/history.js — safe history rendering and record-detail retrieval using text-only DOM updates.
 - cpp/ — C++17 model and native tests.
 - main.py — Python server entry point.
 - main.cpp — native CLI entry point.

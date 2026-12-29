@@ -102,6 +102,7 @@
       if (!response.ok) throw new Error(data.error || "The engine could not calculate this scenario.");
       renderRecommendation(data);
       setApiState(true);
+      window.dispatchEvent(new Event("prime:run-saved"));
     } catch (error) {
       showError(error instanceof Error ? error.message : "Unable to reach the irrigation engine.");
       setApiState(false);
@@ -364,6 +365,7 @@
       if (!response.ok) throw new Error(data.error || "The forecast could not be calculated.");
       renderForecast(data);
       setApiState(true);
+      window.dispatchEvent(new Event("prime:run-saved"));
     } catch (error) {
       forecastError.textContent = error instanceof Error ? error.message : "Unable to reach the forecast engine.";
       forecastError.hidden = false;
@@ -521,6 +523,7 @@
       if (!response.ok) throw new Error(data.error || "The planner could not build this schedule.");
       renderPlan(data);
       setApiState(true);
+      window.dispatchEvent(new Event("prime:run-saved"));
     } catch (error) {
       planError.textContent = error instanceof Error ? error.message : "Unable to reach the planning engine.";
       planError.hidden = false;

@@ -8,6 +8,7 @@
   <title>PRIME | Precision Irrigation Intelligence</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
+  <script src="/history.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -230,8 +231,45 @@
         </div>
       </section>
 
+      <section class="history-section" id="run-history" aria-labelledby="history-heading">
+        <div class="advanced-heading">
+          <div class="advanced-heading-title"><span class="section-index">04</span><div><h2 id="history-heading">Operational run history</h2><p>Review saved recommendations, daily schedules and seven-day forecasts.</p></div></div>
+          <span class="section-note">PERSISTED CALCULATION RECORDS</span>
+        </div>
+        <section class="panel history-panel" aria-label="Saved irrigation calculations">
+          <div class="panel-head">
+            <div><span class="panel-kicker">RECENT OPERATIONS</span><h3>Calculation records</h3></div>
+            <div class="history-actions">
+              <label class="history-filter-label" for="history-type-filter">Run type</label>
+              <select id="history-type-filter" aria-label="Filter run history by type">
+                <option value="">All runs</option>
+                <option value="recommendation">Recommendations</option>
+                <option value="plan">Daily plans</option>
+                <option value="forecast">Forecasts</option>
+              </select>
+              <button class="button button-quiet" id="history-refresh-button" type="button">Refresh</button>
+            </div>
+          </div>
+          <p class="history-status" id="history-status" role="status" aria-live="polite">Loading saved runs…</p>
+          <div class="table-wrap">
+            <table class="plan-table history-table">
+              <thead><tr><th>Created</th><th>Run type</th><th>Outcome</th><th>Estimated volume</th><th>Record</th></tr></thead>
+              <tbody id="history-table-body"><tr><td colspan="5" class="table-empty">Loading run history…</td></tr></tbody>
+            </table>
+          </div>
+          <section class="history-detail" id="history-detail" hidden aria-live="polite">
+            <div class="panel-head">
+              <div><span class="panel-kicker">SAVED INPUT AND RESULT</span><h3>Run record detail</h3></div>
+              <button class="button button-quiet" id="history-close-button" type="button">Close</button>
+            </div>
+            <pre id="history-detail-content"></pre>
+          </section>
+          <p class="history-disclaimer">Saved volumes are model estimates, not sensor readings or confirmed water deliveries. Run records include the original operator inputs.</p>
+        </section>
+      </section>
+
       <section class="assumptions-section">
-        <div class="assumptions-title"><span class="section-index">04</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
+        <div class="assumptions-title"><span class="section-index">05</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
         <div class="assumptions-grid" id="assumptions-list">
           <div class="assumption-item"><span>01</span><p>A single, well-mixed root zone is assumed.</p></div>
           <div class="assumption-item"><span>02</span><p>Effective rainfall is deducted from the 24-hour water balance.</p></div>

@@ -118,3 +118,12 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added repository, restart-durability, concurrency, schema-version and API integration tests.
 - [ ] Validate the feature through all GitHub Actions jobs.
 - [ ] Review the container storage layout and health behavior after CI.
+
+## Dashboard run-history interface — 2026-12-29
+
+- [x] Added a recent-calculation table with recommendation, plan and forecast filtering.
+- [x] Added saved-record detail retrieval and safe text-only rendering for persisted operator inputs/results.
+- [x] Added automatic refresh events after all three calculation workflows.
+- [x] Added a static asset route and frontend integration test for the history module.
+- [x] Extended CI to syntax-check the new JavaScript module.
+- [ ] Validate the dashboard changes through the full CI matrix.

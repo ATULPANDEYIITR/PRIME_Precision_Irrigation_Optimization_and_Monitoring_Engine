@@ -63,6 +63,11 @@ class ServerIntegrationTests(unittest.TestCase):
         with urlopen(self.base_url + "/", timeout=3) as response:
             self.assertIn(b"Make every", response.read())
 
+    def test_history_dashboard_script_is_served(self):
+        with urlopen(self.base_url + "/history.js", timeout=3) as response:
+            self.assertEqual(response.headers["Content-Type"], "text/javascript; charset=utf-8")
+            self.assertIn(b"prime:run-saved", response.read())
+
     def test_recommendation_endpoint(self):
         request = Request(
             self.base_url + "/api/recommendation", data=json.dumps(VALID).encode(),

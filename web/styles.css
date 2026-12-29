@@ -97,3 +97,20 @@
 .forecast-table-panel .panel-head{align-items:center}
 @media(max-width:1100px){.forecast-grid{grid-template-columns:1fr}.zone-stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:650px){.forecast-input-panel,.forecast-table-panel{padding:16px}.forecast-weather-row{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr);gap:6px;padding:7px}.forecast-weather-field{font-size:7px}.forecast-weather-field input{height:32px;padding:0 6px;font-size:9px}.zone-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-metric-grid .metric-value strong{font-size:20px}}
+
+/* Persisted calculation history */
+.history-section{margin-top:58px;padding-top:28px;border-top:1px solid var(--line)}
+.history-panel{padding:21px}
+.history-panel>.panel-head{align-items:center}
+.history-actions{display:flex;align-items:center;gap:8px}
+.history-filter-label{color:var(--muted-2);font-size:8px}
+.history-actions select{min-height:34px;max-width:160px;border:1px solid var(--line-strong);border-radius:6px;background:#0d1d1c;color:var(--text);padding:0 9px;font-size:9px}
+.history-actions .button{min-height:34px;padding:0 11px;font-size:8px}
+.history-status{margin:13px 0 0;color:var(--muted-2);font-size:9px}
+.history-view-button{border:1px solid var(--line-strong);border-radius:6px;background:transparent;color:var(--mint);padding:5px 10px;font-size:8px;cursor:pointer}
+.history-view-button:hover,.history-view-button:focus-visible{border-color:var(--mint);outline:none}
+.history-detail{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:9px;background:rgba(8,22,20,.65)}
+.history-detail[hidden]{display:none}
+.history-detail pre{max-height:380px;overflow:auto;margin:14px 0 0;color:#b9cec0;font:10px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.history-disclaimer{margin:13px 0 0;color:var(--muted-2);font-size:8px;line-height:1.6}
+@media(max-width:650px){.history-panel{padding:15px}.history-panel>.panel-head{align-items:flex-start;flex-direction:column}.history-actions{width:100%;flex-wrap:wrap}.history-actions select{flex:1;max-width:none}.history-table td,.history-table th{padding:9px 7px}}

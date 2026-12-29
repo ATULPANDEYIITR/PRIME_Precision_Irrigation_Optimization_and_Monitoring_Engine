@@ -2,6 +2,14 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.6.0] - 2026-12-29
+
+### Added
+- Dashboard run-history panel with run-type filtering and recent-record inspection.
+- Safe record-detail rendering using DOM text nodes rather than interpolating persisted values as HTML.
+- Automatic history refresh after recommendation, schedule and forecast calculations.
+- JavaScript syntax validation for the new history module in CI.
+
 ## [1.5.0] - 2026-12-29
 
 ### Added
