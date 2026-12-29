@@ -1,8 +1,12 @@
+import re
 import threading
 import unittest
-from urllib.request import urlopen
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
-from prime_engine.server import create_server
+from http.server import BaseHTTPRequestHandler
+from prime_engine.server import PrimeRequestHandler, create_server
 from prime_engine.telemetry import RequestMetrics
 
 
@@ -81,6 +85,7 @@ class MetricsEndpointIntegrationTests(unittest.TestCase):
     def test_metrics_endpoint_returns_prometheus_text_and_security_headers(self):
         with urlopen(self.base_url + "/api/health?field_name=restricted", timeout=3) as response:
             self.assertEqual(response.status, 200)
+            self.assertRegex(response.headers["X-Request-ID"], r"^[0-9a-f]{32}$")
 
         with urlopen(self.base_url + "/api/metrics", timeout=3) as response:
             rendered = response.read().decode("utf-8")
@@ -92,6 +97,52 @@ class MetricsEndpointIntegrationTests(unittest.TestCase):
         self.assertIn("# TYPE prime_http_request_duration_seconds histogram", rendered)
         self.assertIn('route="/api/health"', rendered)
         self.assertNotIn("restricted", rendered)
+
+    def test_valid_request_id_is_echoed(self):
+        request = Request(
+            self.base_url + "/api/health",
+            headers={"X-Request-ID": "trace-2026.12_29"},
+        )
+        with urlopen(request, timeout=3) as response:
+            self.assertEqual(response.headers["X-Request-ID"], "trace-2026.12_29")
+
+    def test_invalid_request_id_is_replaced_and_returned_for_api_errors(self):
+        request = Request(
+            self.base_url + "/api/recommendation",
+            data=b"{}",
+            headers={"Content-Type": "application/json", "X-Request-ID": "invalid trace id"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as error:
+            urlopen(request, timeout=3)
+
+        response_id = error.exception.headers["X-Request-ID"]
+        payload = json.loads(error.exception.read())
+        self.assertRegex(response_id, r"^[0-9a-f]{32}$")
+        self.assertEqual(payload["request_id"], response_id)
+        self.assertNotEqual(response_id, "invalid trace id")
+
+
+class RequestLoggingTests(unittest.TestCase):
+    def test_access_log_redacts_query_strings_and_unknown_paths(self):
+        handler = object.__new__(PrimeRequestHandler)
+        handler._prime_request_id = "trace-abc-123"
+        handler.command = "GET"
+        handler.path = "/private/customer?access_token=do-not-log"
+        handler._prime_metrics_status = 200
+
+        with patch.object(BaseHTTPRequestHandler, "log_message") as write_log:
+            PrimeRequestHandler.log_message(handler, '"%s" %s', "raw request", 200)
+
+        format_string, *arguments = write_log.call_args.args
+        message = format_string % tuple(arguments)
+        self.assertIn("request_id=trace-abc-123", message)
+        self.assertIn("method=GET", message)
+        self.assertIn("route=/unmatched", message)
+        self.assertIn("status=200", message)
+        self.assertNotIn("access_token", message)
+        self.assertNotIn("do-not-log", message)
+        self.assertNotIn("raw request", message)
 
 
 if __name__ == "__main__":

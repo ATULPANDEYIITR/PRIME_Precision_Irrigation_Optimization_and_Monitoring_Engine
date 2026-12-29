@@ -91,3 +91,12 @@
 - [ ] Review and merge only after the CI result and code review are satisfactory.
 
 Local full-suite execution was not available in this runtime because outbound DNS resolution for github.com failed during the repository clone attempt. No local test pass is claimed for this milestone.
+
+## Request correlation and log privacy milestone — 2026-12-29
+
+- [x] Added validated `X-Request-ID` propagation and generated identifiers for requests without an acceptable caller ID.
+- [x] Included request IDs in successful response headers and API validation-error response bodies.
+- [x] Replaced raw request-line logging with bounded method/route/status fields and request correlation IDs.
+- [x] Added tests for valid-ID echo, invalid-ID replacement, error-body correlation and query-string log redaction.
+- [x] Updated API, security and release documentation; incremented application version to 1.4.0.
+- [ ] Validate this commit through the updated pull-request CI run.

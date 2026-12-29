@@ -82,7 +82,7 @@ Returns service status and application version.
 
     GET /api/metrics
 
-Returns Prometheus text-format counters for completed HTTP requests and latency histograms grouped by a bounded set of method and route labels. Unknown paths are grouped as `/unmatched`; query strings, request bodies and field identifiers are excluded from labels. The metrics registry is in memory and resets when the process restarts. The endpoint is intended for trusted local or reverse-proxy monitoring and does not add authentication to the API.
+Returns Prometheus text-format counters for completed HTTP requests and latency histograms grouped by a bounded set of method and route labels. Unknown paths are grouped as `/unmatched`; query strings, request bodies and field identifiers are excluded from labels. The metrics registry is in memory and resets when the process restarts. The endpoint is intended for trusted local or reverse-proxy monitoring and does not add authentication to the API. Responses also include an `X-Request-ID` header; a valid caller-supplied ID is preserved, otherwise PRIME generates a random ID. API validation errors include the same ID in their JSON body.
 
 ### Irrigation recommendation
 
@@ -243,7 +243,8 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 - The API accepts JSON only and rejects malformed, oversized or out-of-range requests.
 - Static routes are allow-listed; arbitrary filesystem paths are not served.
 - Response headers include a restrictive Content Security Policy, frame protection, MIME sniffing protection and a permissions policy.
-- Request bodies and field data are not written to application access logs or metric labels.
+- Access logs use normalized method/route/status fields and a request ID; raw request targets, query strings and request bodies are not logged.
+- Request bodies and field data are not written to metric labels.
 - `/api/metrics` exposes bounded operational counters and latency histograms; it is in-memory and intended for trusted monitoring access.
 - There is no authentication layer. Keep the service on localhost or a trusted network unless authentication and suitable perimeter controls are added.
 - No sensor, weather or irrigation-controller integration is implied. The dashboard reports model outputs only.

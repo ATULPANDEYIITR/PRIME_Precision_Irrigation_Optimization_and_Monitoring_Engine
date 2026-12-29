@@ -24,6 +24,18 @@ _METRIC_METHODS = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "O
 _DURATION_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0)
 
 
+def normalize_method(method: str) -> str:
+    """Map an HTTP method to a bounded operational label."""
+    candidate = method.upper() if isinstance(method, str) else ""
+    return candidate if candidate in _METRIC_METHODS else "OTHER"
+
+
+def normalize_route(path: str) -> str:
+    """Map a request target to a known route without query-string data."""
+    candidate = path.split("?", 1)[0] if isinstance(path, str) else ""
+    return candidate if candidate in _METRIC_ROUTES else "/unmatched"
+
+
 class RequestMetrics:
     """Collect low-cardinality request counters and latency histograms."""
 
@@ -36,9 +48,8 @@ class RequestMetrics:
 
     def record(self, method: str, path: str, status: int, elapsed_seconds: float) -> None:
         """Record one completed request using only bounded metric labels."""
-        normalized_method = method.upper() if method.upper() in _METRIC_METHODS else "OTHER"
-        normalized_path = path.split("?", 1)[0] if isinstance(path, str) else ""
-        normalized_route = normalized_path if normalized_path in _METRIC_ROUTES else "/unmatched"
+        normalized_method = normalize_method(method)
+        normalized_route = normalize_route(path)
         normalized_status = (
             str(status)
             if isinstance(status, int) and not isinstance(status, bool) and 100 <= status <= 599

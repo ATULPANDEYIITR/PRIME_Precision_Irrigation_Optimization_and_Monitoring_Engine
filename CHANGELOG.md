@@ -2,6 +2,14 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.4.0] - 2026-12-29
+
+### Added
+- Request correlation IDs using validated caller IDs or generated random identifiers.
+- `X-Request-ID` response headers and request IDs in API validation-error payloads.
+- Normalized access logging that excludes raw request targets and query-string values.
+- Tests for request-ID propagation, invalid-ID replacement and access-log redaction.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

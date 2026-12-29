@@ -2,7 +2,9 @@
 from __future__ import annotations
 import json
 import os
+import re
 import time
+from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -11,10 +13,11 @@ from prime_engine import __version__
 from prime_engine.model import InputError, IrrigationInput, calculate_recommendation
 from prime_engine.planner import calculate_multi_zone_plan
 from prime_engine.forecast import calculate_seven_day_forecast
-from prime_engine.telemetry import RequestMetrics
+from prime_engine.telemetry import RequestMetrics, normalize_method, normalize_route
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 64 * 1024
+REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\\Z")
 STATIC_ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
@@ -27,8 +30,17 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
     server_version = "PRIME"
     sys_version = ""
 
+    def parse_request(self) -> bool:
+        parsed = super().parse_request()
+        if parsed:
+            supplied_id = self.headers.get("X-Request-ID", "")
+            if REQUEST_ID_PATTERN.fullmatch(supplied_id):
+                self._prime_request_id = supplied_id
+        return parsed
+
     def handle_one_request(self) -> None:
         started = time.perf_counter()
+        self._prime_request_id = uuid4().hex
         self._prime_metrics_status: int | None = None
         try:
             super().handle_one_request()
@@ -48,6 +60,7 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
         super().send_response(code, message)
 
     def _security_headers(self) -> None:
+        self.send_header("X-Request-ID", self._prime_request_id)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -69,6 +82,8 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _send_json(self, status: int, payload: dict) -> None:
+        if status >= 400:
+            payload = {**payload, "request_id": self._prime_request_id}
         body = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode("utf-8")
         self._send_bytes(status, "application/json; charset=utf-8", body)
 
@@ -133,8 +148,18 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
             self._send_json(200, result)
 
     def log_message(self, fmt: str, *args: object) -> None:
-        # Standard access logging never includes request bodies or field data.
-        super().log_message(fmt, *args)
+        # Never forward the raw request line: it can contain secrets in query strings.
+        request_id = getattr(self, "_prime_request_id", "unavailable")
+        method = normalize_method(getattr(self, "command", "OTHER") or "OTHER")
+        route = normalize_route(getattr(self, "path", "/"))
+        status = getattr(self, "_prime_metrics_status", None)
+        super().log_message(
+            "request_id=%s method=%s route=%s status=%s",
+            request_id,
+            method,
+            route,
+            status if status is not None else "-",
+        )
 
 
 def _port_from_environment() -> int:
