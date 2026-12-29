@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import os
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -10,6 +11,7 @@ from prime_engine import __version__
 from prime_engine.model import InputError, IrrigationInput, calculate_recommendation
 from prime_engine.planner import calculate_multi_zone_plan
 from prime_engine.forecast import calculate_seven_day_forecast
+from prime_engine.telemetry import RequestMetrics
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 64 * 1024
@@ -18,11 +20,32 @@ STATIC_ASSETS = {
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
+REQUEST_METRICS = RequestMetrics()
 
 
 class PrimeRequestHandler(BaseHTTPRequestHandler):
     server_version = "PRIME"
     sys_version = ""
+
+    def handle_one_request(self) -> None:
+        started = time.perf_counter()
+        self._prime_metrics_status: int | None = None
+        try:
+            super().handle_one_request()
+        finally:
+            status = self._prime_metrics_status
+            if status is not None:
+                path = urlsplit(self.path).path if getattr(self, "path", None) else "/"
+                REQUEST_METRICS.record(
+                    getattr(self, "command", "OTHER") or "OTHER",
+                    path,
+                    status,
+                    time.perf_counter() - started,
+                )
+
+    def send_response(self, code: int, message: str | None = None) -> None:
+        self._prime_metrics_status = code
+        super().send_response(code, message)
 
     def _security_headers(self) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -51,6 +74,10 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlsplit(self.path).path
+        if path == "/api/metrics":
+            body = REQUEST_METRICS.render_prometheus().encode("utf-8")
+            self._send_bytes(200, "text/plain; version=0.0.4; charset=utf-8", body)
+            return
         if path == "/api/health":
             self._send_json(200, {"status": "ok", "service": "PRIME", "version": __version__})
             return

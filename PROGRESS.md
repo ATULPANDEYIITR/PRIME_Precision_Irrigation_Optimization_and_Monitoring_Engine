@@ -78,3 +78,16 @@
 - 87cbb4f5d35bcb26027162fd0c76929561173555 — multi-zone scheduling engine and API.
 
 - 91e2988e95c3159add85536bf06c714388a2f6a3 — multi-zone operations dashboard; all six CI jobs passed (run 51502244005).
+
+## Operational observability milestone — 2026-12-29
+
+- [x] Created development branch `feat/prime-operational-observability-20261229` from main commit `41c340a0765b8a94727f6c36feeb6336e09f9986`.
+- [x] Added `prime_engine/telemetry.py` with thread-safe request counters and Prometheus latency histograms.
+- [x] Added bounded route/method labels; query strings, request bodies and field identifiers are excluded from metric labels.
+- [x] Integrated `GET /api/metrics` without changing irrigation calculations or introducing third-party runtime dependencies.
+- [x] Added unit, concurrent-update and HTTP integration coverage for telemetry.
+- [x] Updated application version and operational documentation to 1.3.0.
+- [ ] Validate the branch with the GitHub Actions matrix after the pull request is opened.
+- [ ] Review and merge only after the CI result and code review are satisfactory.
+
+Local full-suite execution was not available in this runtime because outbound DNS resolution for github.com failed during the repository clone attempt. No local test pass is claimed for this milestone.

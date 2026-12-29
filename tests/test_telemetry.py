@@ -1,0 +1,98 @@
+import threading
+import unittest
+from urllib.request import urlopen
+
+from prime_engine.server import create_server
+from prime_engine.telemetry import RequestMetrics
+
+
+class RequestMetricsTests(unittest.TestCase):
+    def test_prometheus_counters_and_histograms_use_bounded_labels(self):
+        metrics = RequestMetrics()
+        metrics.record("get", "/api/health?operator=private", 200, 0.003)
+        metrics.record("POST", "/api/plan", 400, 0.12)
+        metrics.record("DELETE", "/private/field/zone-17?token=secret", 404, 2.0)
+
+        rendered = metrics.render_prometheus()
+        self.assertIn("# TYPE prime_http_requests_total counter", rendered)
+        self.assertIn("# TYPE prime_http_request_duration_seconds histogram", rendered)
+        self.assertIn('method="GET",route="/api/health",status="200"', rendered)
+        self.assertIn('method="POST",route="/api/plan",status="400"', rendered)
+        self.assertIn('method="DELETE",route="/unmatched",status="404"', rendered)
+        self.assertIn('le="+Inf"', rendered)
+        self.assertNotIn("operator=private", rendered)
+        self.assertNotIn("token=secret", rendered)
+        self.assertNotIn("zone-17", rendered)
+
+    def test_invalid_duration_is_safely_normalized(self):
+        metrics = RequestMetrics()
+        metrics.record("GET", "/api/health", 200, float("nan"))
+        metrics.record("GET", "/api/health", 200, -1)
+
+        rendered = metrics.render_prometheus()
+        self.assertIn('le="0.005"} 2', rendered)
+        self.assertIn('prime_http_request_duration_seconds_sum{method="GET",route="/api/health"} 0.000000', rendered)
+
+    def test_concurrent_updates_are_not_lost(self):
+        metrics = RequestMetrics()
+        thread_count = 8
+        events_per_thread = 100
+
+        def record_events():
+            for _ in range(events_per_thread):
+                metrics.record("POST", "/api/forecast", 200, 0.04)
+
+        workers = [
+            threading.Thread(target=record_events)
+            for _ in range(thread_count)
+        ]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=3)
+            self.assertFalse(worker.is_alive())
+
+        rendered = metrics.render_prometheus()
+        expected = thread_count * events_per_thread
+        self.assertIn(
+            f'prime_http_requests_total{{method="POST",route="/api/forecast",status="200"}} {expected}',
+            rendered,
+        )
+        self.assertIn(
+            f'prime_http_request_duration_seconds_count{{method="POST",route="/api/forecast"}} {expected}',
+            rendered,
+        )
+
+
+class MetricsEndpointIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = create_server("127.0.0.1", 0)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base_url = f"http://127.0.0.1:{cls.server.server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=2)
+
+    def test_metrics_endpoint_returns_prometheus_text_and_security_headers(self):
+        with urlopen(self.base_url + "/api/health?field_name=restricted", timeout=3) as response:
+            self.assertEqual(response.status, 200)
+
+        with urlopen(self.base_url + "/api/metrics", timeout=3) as response:
+            rendered = response.read().decode("utf-8")
+            self.assertIn("text/plain", response.headers["Content-Type"])
+            self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+            self.assertEqual(response.headers["X-Frame-Options"], "DENY")
+
+        self.assertIn("# HELP prime_http_requests_total", rendered)
+        self.assertIn("# TYPE prime_http_request_duration_seconds histogram", rendered)
+        self.assertIn('route="/api/health"', rendered)
+        self.assertNotIn("restricted", rendered)
+
+
+if __name__ == "__main__":
+    unittest.main()

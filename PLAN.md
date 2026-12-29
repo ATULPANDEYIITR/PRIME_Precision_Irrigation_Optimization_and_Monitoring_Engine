@@ -42,3 +42,28 @@
 - Bind the default Compose-published port to localhost; require an explicitly configured trusted reverse proxy and authentication for shared exposure.
 - Treat the multi-zone schedule as a sequential planning proposal with constant pump flow, not as hydraulic simulation or a control signal.
 - The model is not a substitute for agronomic validation. Weather values are supplied by the operator; forecast uncertainty, runoff, deep percolation, capillary rise and spatial variability are not simulated.
+
+## Next engineering wave — prioritized
+
+1. Operational observability: bounded request metrics, latency histograms and monitoring export.
+2. API reliability: request correlation IDs, contract documentation and compatibility checks.
+3. Security assurance: threat model, automated static analysis and dependency/security inventory.
+4. Persistence: SQLite development backend with a PostgreSQL-compatible repository boundary and migrations.
+5. Identity: secure authentication and operator/admin/viewer authorization.
+6. Auditability: append-only irrigation recommendation, schedule and operator-action history.
+7. Operations history: store planned and confirmed irrigation events separately.
+8. Analytics: historical demand, delivered water, efficiency and zone comparisons.
+9. Reporting: traceable CSV and printable operational summaries.
+10. Weather adapters: provider interfaces with source, retrieval time and freshness metadata.
+11. Sensor adapters: validated ingestion for soil moisture and flow observations.
+12. IoT transport: optional MQTT integration with explicit device authentication.
+13. GIS: GeoJSON field boundaries and zone spatial metadata.
+14. Forecast quality: uncertainty bands, sensitivity analysis and scenario comparison.
+15. Resource planning: multiple water sources, daily restrictions and allocation constraints.
+16. Pump optimization: multiple pumps, operating windows and energy-aware scheduling.
+17. Hydraulic validation: pipe, valve, pressure and delivery constraints when equipment data is available.
+18. Water accounting: source withdrawals, delivered volume and efficiency reporting.
+19. Quality assurance: property-based, fuzz, API contract and performance tests.
+20. Deployment operations: TLS reverse-proxy examples, backup/recovery, alerting and incident runbooks.
+
+Prioritize data integrity, security and operational traceability before adding hardware-specific integrations. Sensor, weather and control integrations must remain opt-in adapters and must never be represented as live until connected to a real provider or device.

@@ -78,6 +78,12 @@ Run prime-cli --help for all options. Values not supplied use the documented sam
 
 Returns service status and application version.
 
+### Operational metrics
+
+    GET /api/metrics
+
+Returns Prometheus text-format counters for completed HTTP requests and latency histograms grouped by a bounded set of method and route labels. Unknown paths are grouped as `/unmatched`; query strings, request bodies and field identifiers are excluded from labels. The metrics registry is in memory and resets when the process restarts. The endpoint is intended for trusted local or reverse-proxy monitoring and does not add authentication to the API.
+
 ### Irrigation recommendation
 
     POST /api/recommendation
@@ -221,7 +227,8 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 ## Architecture
 
 - prime_engine/model.py — input validation and deterministic water-balance calculations.
-- prime_engine/server.py — HTTP routes, static asset serving and security headers.
+- prime_engine/server.py — HTTP routes, static asset serving, security headers and request instrumentation.
+- prime_engine/telemetry.py — thread-safe, bounded-cardinality Prometheus counters and latency histograms.
 - prime_engine/planner.py — bounded multi-zone ranking and constraint-aware schedule allocation.
 - prime_engine/forecast.py — seven-day multi-zone water-balance projection and crop-stage transition handling.
 - web/ — responsive dashboard.
@@ -236,7 +243,8 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 - The API accepts JSON only and rejects malformed, oversized or out-of-range requests.
 - Static routes are allow-listed; arbitrary filesystem paths are not served.
 - Response headers include a restrictive Content Security Policy, frame protection, MIME sniffing protection and a permissions policy.
-- Request bodies and field data are not written to application access logs.
+- Request bodies and field data are not written to application access logs or metric labels.
+- `/api/metrics` exposes bounded operational counters and latency histograms; it is in-memory and intended for trusted monitoring access.
 - There is no authentication layer. Keep the service on localhost or a trusted network unless authentication and suitable perimeter controls are added.
 - No sensor, weather or irrigation-controller integration is implied. The dashboard reports model outputs only.
 

@@ -2,6 +2,17 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.3.0] - 2026-12-29
+
+### Added
+- Prometheus-format `/api/metrics` endpoint with completed-request counters and latency histograms.
+- Thread-safe in-memory metrics collection with bounded method/route labels and query-string exclusion.
+- Unit, concurrency and HTTP integration tests for metrics behavior and response security headers.
+
+### Notes
+- Metrics are process-local and reset on restart; export them to a trusted monitoring system for retention.
+- The metrics endpoint does not provide authentication. Keep it on localhost or restrict it at a trusted reverse proxy.
+
 ## [1.2.0] - 2026-12-24
 
 ### Added
