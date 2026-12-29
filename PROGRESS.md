@@ -134,4 +134,4 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Create new POSIX database files with owner-only read/write permissions.
 - [x] Restrict existing POSIX database file permissions at startup and reject symlink database paths.
 - [x] Add a regression test and document sensitive run-history handling.
-- [ ] Validate the security hardening through the full CI matrix.
+- [x] Validated POSIX database file permission hardening in GitHub Actions run 52445498787 (all six jobs passed).
