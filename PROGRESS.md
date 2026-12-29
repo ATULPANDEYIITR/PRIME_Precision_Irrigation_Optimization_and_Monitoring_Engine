@@ -162,3 +162,12 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added active-section navigation cues and reduced-motion-aware transitions.
 - [x] Added static asset routing, endpoint integration coverage and CI syntax checks.
 - [ ] Verify the visual/interaction refresh through all CI jobs.
+
+## Searchable run history and CSV export — 2026-12-29
+
+- [x] Added text search across run ID, run type, status and saved timestamp.
+- [x] Added page sizes of 10, 20, 50 and 100 with previous/next navigation.
+- [x] Added CSV export for matching records with formula-injection prefixing and quoted cells.
+- [x] Added explicit latest-100 sample disclosure.
+- [x] Replaced client-side history rendering with safe DOM text operations.
+- [ ] Validate the history interaction changes through all CI jobs.

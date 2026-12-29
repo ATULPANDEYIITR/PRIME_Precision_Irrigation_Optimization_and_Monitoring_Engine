@@ -2,6 +2,14 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.10.0] - 2026-12-29
+
+### Added
+- Searchable run history across saved status, run type, date and record identifier.
+- Configurable 10/20/50/100 row pagination with previous/next controls.
+- CSV export of the current matching history set with spreadsheet formula-injection protection.
+- Clear disclosure when the history table is operating on its latest-100-record API sample.
+
 ## [1.9.0] - 2026-12-29
 
 ### Added

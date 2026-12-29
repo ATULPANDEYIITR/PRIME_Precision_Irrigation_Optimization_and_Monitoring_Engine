@@ -98,7 +98,7 @@ Each successful recommendation, multi-zone plan and seven-day forecast is stored
     GET /api/history?run_type=recommendation&limit=20
     GET /api/history/{record_id}
 
-The dashboard includes a recent-runs table with type filtering and record-detail inspection. The list endpoint accepts an optional `run_type` filter (recommendation, plan or forecast) and a limit from 1 to 100. The detail endpoint returns the original request and complete model result. SQLite `PRAGMA user_version` tracks schema changes; an unknown newer schema is rejected rather than silently downgraded.
+The dashboard includes a searchable, paginated recent-runs table, CSV export for the matching records, type filtering and record-detail inspection. It loads up to the latest 100 records at a time. The list endpoint accepts an optional `run_type` filter (recommendation, plan or forecast) and a limit from 1 to 100. The detail endpoint returns the original request and complete model result. SQLite `PRAGMA user_version` tracks schema changes; an unknown newer schema is rejected rather than silently downgraded.
 
 History contains operator-submitted field inputs and calculated outputs. On POSIX systems, PRIME creates the SQLite file with owner-only read/write permissions. Keep the API on localhost or behind a trusted reverse proxy with authentication and access controls before shared exposure. Back up the database with a SQLite-aware consistent snapshot that accounts for WAL state; a Docker named volume is persistent storage, not a backup.
 

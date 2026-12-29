@@ -347,6 +347,8 @@
                 <option value="plan">Daily plans</option>
                 <option value="forecast">Forecasts</option>
               </select>
+              <input id="history-search" type="search" placeholder="Search status or record ID" aria-label="Search saved runs">
+              <button class="button button-quiet" id="history-export-button" type="button" disabled>Export CSV</button>
               <button class="button button-quiet" id="history-refresh-button" type="button">Refresh</button>
             </div>
           </div>
@@ -356,6 +358,20 @@
               <thead><tr><th>Created</th><th>Run type</th><th>Outcome</th><th>Estimated volume</th><th>Record</th></tr></thead>
               <tbody id="history-table-body"><tr><td colspan="5" class="table-empty">Loading run history…</td></tr></tbody>
             </table>
+          </div>
+          <div class="history-pagination">
+            <span id="history-page-info" aria-live="polite">Loading records…</span>
+            <div>
+              <label for="history-page-size">Rows</label>
+              <select id="history-page-size" aria-label="Rows per history page">
+                <option value="10">10</option>
+                <option value="20" selected>20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              <button class="button button-quiet" id="history-previous-page" type="button" disabled>Previous</button>
+              <button class="button button-quiet" id="history-next-page" type="button" disabled>Next</button>
+            </div>
           </div>
           <section class="history-detail" id="history-detail" hidden aria-live="polite">
             <div class="panel-head">
