@@ -29,7 +29,19 @@ class RunStore:
             self.database_path = raw_path
         else:
             path = Path(raw_path).expanduser()
-            path.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                if os.name == "posix":
+                    if path.is_symlink():
+                        raise StoreError("The database path must not be a symbolic link.")
+                    try:
+                        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                    except FileExistsError:
+                        path.chmod(0o600)
+                    else:
+                        os.close(descriptor)
+            except OSError as exc:
+                raise StoreError("Unable to prepare a private PRIME database file.") from exc
             self.database_path = str(path)
         self._lock = RLock()
         self._connection: sqlite3.Connection | None = None

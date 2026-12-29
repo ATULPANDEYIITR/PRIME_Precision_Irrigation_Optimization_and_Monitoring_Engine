@@ -2,6 +2,13 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.6.1] - 2026-12-29
+
+### Security
+- Restrict the SQLite database file to owner-only read/write permissions on POSIX systems.
+- Reject symbolic-link database paths on POSIX systems to reduce path-redirection risk.
+- Add a POSIX permission regression test and document run-history data handling.
+
 ## [1.6.0] - 2026-12-29
 
 ### Added

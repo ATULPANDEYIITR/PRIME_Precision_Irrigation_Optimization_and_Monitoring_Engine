@@ -1,4 +1,6 @@
 import json
+import os
+import stat
 import sqlite3
 import tempfile
 import threading
@@ -38,6 +40,11 @@ class RunStoreTests(unittest.TestCase):
     def test_schema_version_is_recorded(self):
         with sqlite3.connect(self.database_path) as connection:
             self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 1)
+
+    def test_database_file_is_owner_only_on_posix(self):
+        if os.name != "posix":
+            self.skipTest("POSIX file permission semantics are not available.")
+        self.assertEqual(stat.S_IMODE(self.database_path.stat().st_mode), 0o600)
 
     def test_filters_and_limits(self):
         self.store.save_run("recommendation", REQUEST, RESULT)

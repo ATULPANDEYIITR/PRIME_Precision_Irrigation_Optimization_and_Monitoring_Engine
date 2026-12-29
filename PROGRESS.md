@@ -99,13 +99,13 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Replaced raw request-line logging with bounded method/route/status fields and request correlation IDs.
 - [x] Added tests for valid-ID echo, invalid-ID replacement, error-body correlation and query-string log redaction.
 - [x] Updated API, security and release documentation; incremented application version to 1.4.0.
-- [ ] Validate this commit through the updated pull-request CI run.
+- [x] Validated the first metrics milestone in GitHub Actions run 52443702936 (all six jobs passed).
 
 ## Follow-up code review correction — 2026-12-29
 
 - [x] Corrected the request-ID regular-expression end anchor found during remote source review.
 - [x] Added the missing JSON test import required by API error-correlation coverage.
-- [ ] Re-run and verify the pull-request CI matrix.
+- [x] Re-ran and verified all six pull-request CI jobs in GitHub Actions run 52444015850.
 
 ## SQLite run-history milestone — 2026-12-29
 
@@ -116,8 +116,8 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added record IDs and UTC timestamps to successful calculation responses.
 - [x] Added database readiness to the health endpoint and persistent Compose volume configuration.
 - [x] Added repository, restart-durability, concurrency, schema-version and API integration tests.
-- [ ] Validate the feature through all GitHub Actions jobs.
-- [ ] Review the container storage layout and health behavior after CI.
+- [x] Validated in GitHub Actions run 52445018521 (all six jobs passed; 60 Python tests on Python 3.13).
+- [x] Verified container build and runtime health check in GitHub Actions run 52445018521.
 
 ## Dashboard run-history interface — 2026-12-29
 
@@ -126,4 +126,12 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added automatic refresh events after all three calculation workflows.
 - [x] Added a static asset route and frontend integration test for the history module.
 - [x] Extended CI to syntax-check the new JavaScript module.
-- [ ] Validate the dashboard changes through the full CI matrix.
+- [x] Validated in GitHub Actions run 52445287016 (all six jobs passed; frontend syntax and static-route checks included).
+
+
+## SQLite file permission hardening — 2026-12-29
+
+- [x] Create new POSIX database files with owner-only read/write permissions.
+- [x] Restrict existing POSIX database file permissions at startup and reject symlink database paths.
+- [x] Add a regression test and document sensitive run-history handling.
+- [ ] Validate the security hardening through the full CI matrix.
