@@ -78,3 +78,104 @@
 - 87cbb4f5d35bcb26027162fd0c76929561173555 — multi-zone scheduling engine and API.
 
 - 91e2988e95c3159add85536bf06c714388a2f6a3 — multi-zone operations dashboard; all six CI jobs passed (run 51502244005).
+
+## Operational observability milestone — 2026-12-29
+
+- [x] Created development branch `feat/prime-operational-observability-20261229` from main commit `41c340a0765b8a94727f6c36feeb6336e09f9986`.
+- [x] Added `prime_engine/telemetry.py` with thread-safe request counters and Prometheus latency histograms.
+- [x] Added bounded route/method labels; query strings, request bodies and field identifiers are excluded from metric labels.
+- [x] Integrated `GET /api/metrics` without changing irrigation calculations or introducing third-party runtime dependencies.
+- [x] Added unit, concurrent-update and HTTP integration coverage for telemetry.
+- [x] Updated application version and operational documentation to 1.3.0.
+- [ ] Validate the branch with the GitHub Actions matrix after the pull request is opened.
+- [ ] Review and merge only after the CI result and code review are satisfactory.
+
+Local full-suite execution was not available in this runtime because outbound DNS resolution for github.com failed during the repository clone attempt. No local test pass is claimed for this milestone.
+
+## Request correlation and log privacy milestone — 2026-12-29
+
+- [x] Added validated `X-Request-ID` propagation and generated identifiers for requests without an acceptable caller ID.
+- [x] Included request IDs in successful response headers and API validation-error response bodies.
+- [x] Replaced raw request-line logging with bounded method/route/status fields and request correlation IDs.
+- [x] Added tests for valid-ID echo, invalid-ID replacement, error-body correlation and query-string log redaction.
+- [x] Updated API, security and release documentation; incremented application version to 1.4.0.
+- [x] Validated the first metrics milestone in GitHub Actions run 52443702936 (all six jobs passed).
+
+## Follow-up code review correction — 2026-12-29
+
+- [x] Corrected the request-ID regular-expression end anchor found during remote source review.
+- [x] Added the missing JSON test import required by API error-correlation coverage.
+- [x] Re-ran and verified all six pull-request CI jobs in GitHub Actions run 52444015850.
+
+## SQLite run-history milestone — 2026-12-29
+
+- [x] Added a standard-library SQLite repository with schema versioning, WAL mode for file databases and bounded run types.
+- [x] Added durable storage for successful recommendation, multi-zone plan and seven-day forecast requests/results.
+- [x] Added `GET /api/history` filtering with a bounded 1–100 result limit.
+- [x] Added `GET /api/history/{record_id}` for request/result traceability.
+- [x] Added record IDs and UTC timestamps to successful calculation responses.
+- [x] Added database readiness to the health endpoint and persistent Compose volume configuration.
+- [x] Added repository, restart-durability, concurrency, schema-version and API integration tests.
+- [x] Validated in GitHub Actions run 52445018521 (all six jobs passed; 60 Python tests on Python 3.13).
+- [x] Verified container build and runtime health check in GitHub Actions run 52445018521.
+
+## Dashboard run-history interface — 2026-12-29
+
+- [x] Added a recent-calculation table with recommendation, plan and forecast filtering.
+- [x] Added saved-record detail retrieval and safe text-only rendering for persisted operator inputs/results.
+- [x] Added automatic refresh events after all three calculation workflows.
+- [x] Added a static asset route and frontend integration test for the history module.
+- [x] Extended CI to syntax-check the new JavaScript module.
+- [x] Validated in GitHub Actions run 52445287016 (all six jobs passed; frontend syntax and static-route checks included).
+
+
+## SQLite file permission hardening — 2026-12-29
+
+- [x] Create new POSIX database files with owner-only read/write permissions.
+- [x] Restrict existing POSIX database file permissions at startup and reject symlink database paths.
+- [x] Add a regression test and document sensitive run-history handling.
+- [x] Validated POSIX database file permission hardening in GitHub Actions run 52445498787 (all six jobs passed).
+
+## Operational analytics API — 2026-12-29
+
+- [x] Added date-windowed analytics derived only from persisted calculation history.
+- [x] Added 7-, 14- and 30-day windows, daily activity, run-type counts, status distribution and latest-record summary.
+- [x] Kept estimated volume totals separate by run type to avoid double-counting overlapping calculations.
+- [x] Disclosed the maximum 100-record sample in the response.
+- [x] Added unit and HTTP integration tests for date boundaries, invalid windows, sample limits and real stored data.
+- [x] Verified the analytics API in GitHub Actions run 52446258865 (all six jobs passed).
+
+## Live operations-intelligence dashboard — 2026-12-29
+
+- [x] Added the analytics dashboard section with 7-, 14- and 30-day selection.
+- [x] Added real-data KPI cards, stacked daily SVG activity chart, outcome distribution and separate volume totals.
+- [x] Added recent-run summary, source/sample disclosure and loading, empty and error states.
+- [x] Added automatic refresh after new calculations and a 60-second refresh interval.
+- [x] Added allow-listed static delivery, HTTP route test and CI JavaScript syntax validation.
+- [x] Verified the dashboard analytics interface in GitHub Actions run 52446454735 (all six jobs passed).
+
+## Workspace visual and interaction refresh — 2026-12-29
+
+- [x] Added persistent Emerald, Ocean, Sunset and Orchid accent palettes.
+- [x] Added a live local-time clock and sticky quick navigation to core workspace sections.
+- [x] Added keyboard skip navigation and accessible focus targets.
+- [x] Added active-section navigation cues and reduced-motion-aware transitions.
+- [x] Added static asset routing, endpoint integration coverage and CI syntax checks.
+- [x] Verified palette, navigation and UI interaction changes in GitHub Actions run 52446540554 (all six jobs passed).
+
+## Searchable run history and CSV export — 2026-12-29
+
+- [x] Added text search across run ID, run type, status and saved timestamp.
+- [x] Added page sizes of 10, 20, 50 and 100 with previous/next navigation.
+- [x] Added CSV export for matching records with formula-injection prefixing and quoted cells.
+- [x] Added explicit latest-100 sample disclosure.
+- [x] Replaced client-side history rendering with safe DOM text operations.
+- [x] Verified searchable and paginated history in GitHub Actions run 52446706938 (all six jobs passed).
+
+## Run-history export hardening — 2026-12-29
+
+- [x] Corrected CSV byte-order mark and CRLF row separators.
+- [x] Tightened spreadsheet-formula prefix detection for exported cells.
+- [x] Preserved API error messages when the history list cannot be refreshed.
+- [x] Removed an unused analytics import during code review.
+- [x] Verified CSV export corrections and history error-state handling in GitHub Actions run 52446805320 (all six jobs passed).

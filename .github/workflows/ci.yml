@@ -81,6 +81,6 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Check JavaScript syntax
-        run: node --check web/app.js
+        run: node --check web/app.js && node --check web/history.js && node --check web/analytics.js && node --check web/ui.js
       - name: Check committed whitespace
         run: git show --check --oneline HEAD

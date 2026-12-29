@@ -21,6 +21,9 @@ htmlcov/
 .env.*
 !.env.example
 
+# Local application data
+.data/
+
 # Logs
 *.log
 
