@@ -153,3 +153,12 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added automatic refresh after new calculations and a 60-second refresh interval.
 - [x] Added allow-listed static delivery, HTTP route test and CI JavaScript syntax validation.
 - [ ] Verify the dashboard and analytics UI through all CI jobs.
+
+## Workspace visual and interaction refresh — 2026-12-29
+
+- [x] Added persistent Emerald, Ocean, Sunset and Orchid accent palettes.
+- [x] Added a live local-time clock and sticky quick navigation to core workspace sections.
+- [x] Added keyboard skip navigation and accessible focus targets.
+- [x] Added active-section navigation cues and reduced-motion-aware transitions.
+- [x] Added static asset routing, endpoint integration coverage and CI syntax checks.
+- [ ] Verify the visual/interaction refresh through all CI jobs.

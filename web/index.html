@@ -10,8 +10,10 @@
   <script src="/app.js" defer></script>
   <script src="/history.js" defer></script>
   <script src="/analytics.js" defer></script>
+  <script src="/ui.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-workspace">Skip to workspace</a>
   <div class="app-shell">
     <aside class="rail" aria-label="Brand">
       <a class="brand" href="/" aria-label="PRIME home">
@@ -25,14 +27,22 @@
       <div class="rail-bottom"><span class="rail-dot"></span><span>LOCAL ENGINE</span></div>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="main-workspace" tabindex="-1">
       <header class="topbar">
         <div class="breadcrumb"><span>WORKSPACE</span><span class="crumb-separator">/</span><strong>IRRIGATION PLANNER</strong></div>
         <div class="topbar-right">
           <div class="api-state" id="api-state" role="status" aria-live="polite"><span class="state-dot" id="state-dot"></span><span id="api-state-text">Connecting to engine</span></div>
-          <span class="topbar-date">WATER · SOIL · CROP</span>
+          <span class="topbar-clock" aria-label="Local time"><span aria-hidden="true">◷</span><time id="local-clock">--:--:--</time></span>
+          <button class="accent-toggle" id="accent-toggle" type="button" aria-label="Change interface accent palette" title="Change interface accent palette"><span class="accent-toggle-dot"></span><span id="accent-toggle-label">Emerald</span></button>
         </div>
       </header>
+      <nav class="workspace-nav" aria-label="Workspace sections">
+        <a href="#scenario-form">Scenario</a>
+        <a href="#multi-zone-planner">Multi-zone</a>
+        <a href="#seven-day-outlook">Forecast</a>
+        <a href="#operations-analytics">Analytics</a>
+        <a href="#run-history">History</a>
+      </nav>
 
       <section class="hero">
         <div class="hero-copy">

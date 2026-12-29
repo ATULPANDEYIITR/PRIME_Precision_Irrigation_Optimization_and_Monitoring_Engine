@@ -27,6 +27,7 @@ STATIC_ASSETS = {
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/history.js": ("history.js", "text/javascript; charset=utf-8"),
     "/analytics.js": ("analytics.js", "text/javascript; charset=utf-8"),
+    "/ui.js": ("ui.js", "text/javascript; charset=utf-8"),
 }
 REQUEST_METRICS = RequestMetrics()
 

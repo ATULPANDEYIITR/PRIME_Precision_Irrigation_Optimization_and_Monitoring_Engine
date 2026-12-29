@@ -2,6 +2,15 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.9.0] - 2026-12-29
+
+### Added
+- Persistent Emerald, Ocean, Sunset and Orchid accent palettes with local preference storage.
+- Live local clock and sticky quick navigation across the planning workspace.
+- Keyboard skip link, focusable workspace target and active section indication.
+- Reduced-motion-aware section and interface transitions.
+- Static route tests and CI syntax validation for the workspace UI module.
+
 ## [1.8.0] - 2026-12-29
 
 ### Added
