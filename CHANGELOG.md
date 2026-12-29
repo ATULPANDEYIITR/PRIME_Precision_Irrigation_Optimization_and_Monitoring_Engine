@@ -2,6 +2,14 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.7.0] - 2026-12-29
+
+### Added
+- Historical operational analytics API with 7-, 14- and 30-day activity windows.
+- Daily run activity, run-type mix, status distribution and latest-record summary derived from persisted calculations.
+- Explicit 100-record sample disclosure and separate estimated-volume totals by run type.
+- Unit and HTTP integration tests for date boundaries, unsupported records, invalid values and analytics response integrity.
+
 ## [1.6.1] - 2026-12-29
 
 ### Security

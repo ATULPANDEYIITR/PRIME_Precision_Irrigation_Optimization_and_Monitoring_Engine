@@ -135,3 +135,12 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Restrict existing POSIX database file permissions at startup and reject symlink database paths.
 - [x] Add a regression test and document sensitive run-history handling.
 - [x] Validated POSIX database file permission hardening in GitHub Actions run 52445498787 (all six jobs passed).
+
+## Operational analytics API — 2026-12-29
+
+- [x] Added date-windowed analytics derived only from persisted calculation history.
+- [x] Added 7-, 14- and 30-day windows, daily activity, run-type counts, status distribution and latest-record summary.
+- [x] Kept estimated volume totals separate by run type to avoid double-counting overlapping calculations.
+- [x] Disclosed the maximum 100-record sample in the response.
+- [x] Added unit and HTTP integration tests for date boundaries, invalid windows, sample limits and real stored data.
+- [ ] Verify the analytics API milestone through all CI jobs.

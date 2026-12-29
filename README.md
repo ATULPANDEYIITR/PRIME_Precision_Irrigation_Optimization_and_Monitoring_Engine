@@ -85,6 +85,12 @@ Returns service status and application version.
 
 Returns Prometheus text-format counters for completed HTTP requests and latency histograms grouped by a bounded set of method and route labels. Unknown paths are grouped as `/unmatched`; query strings, request bodies and field identifiers are excluded from labels. The metrics registry is in memory and resets when the process restarts. The endpoint is intended for trusted local or reverse-proxy monitoring and does not add authentication to the API. Responses also include an `X-Request-ID` header; a valid caller-supplied ID is preserved, otherwise PRIME generates a random ID. API validation errors include the same ID in their JSON body.
 
+### Operations analytics
+
+    GET /api/analytics?days=14
+
+Returns daily activity counts, recommendation/plan/forecast mix, model-status distribution and the latest saved run. Supported windows are 7, 14 and 30 days. Analytics are calculated only from persisted PRIME run history, with a maximum sample of the 100 most recent records; the response explicitly reports when that sample limit is reached. Estimated volumes are kept separate by run type and must not be added together as delivered water.
+
 ### Run history
 
 Each successful recommendation, multi-zone plan and seven-day forecast is stored in a versioned SQLite database. The calculation response includes `record_id` and `recorded_at`.
@@ -242,14 +248,16 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 - prime_engine/server.py — HTTP routes, static asset serving, security headers and request instrumentation.
 - prime_engine/telemetry.py — thread-safe, bounded-cardinality Prometheus counters and latency histograms.
 - prime_engine/store.py — SQLite run-history repository with schema versioning and safe JSON serialization.
+- prime_engine/analytics.py — date-windowed operational analytics derived from persisted calculation summaries.
 - prime_engine/planner.py — bounded multi-zone ranking and constraint-aware schedule allocation.
 - prime_engine/forecast.py — seven-day multi-zone water-balance projection and crop-stage transition handling.
 - web/ — responsive scenario, multi-zone, forecast and persisted-run history dashboard.
 - web/history.js — safe history rendering and record-detail retrieval using text-only DOM updates.
+- web/analytics.js — dynamic, accessible operational charts backed by the analytics API.
 - cpp/ — C++17 model and native tests.
 - main.py — Python server entry point.
 - main.cpp — native CLI entry point.
-- tests/ — Python model, planner, forecast, SQLite repository, history API and HTTP integration tests.
+- tests/ — Python model, planner, forecast, SQLite repository, analytics, history API and HTTP integration tests.
 - .github/workflows/ci.yml — automated quality checks.
 
 ## Security and operational notes

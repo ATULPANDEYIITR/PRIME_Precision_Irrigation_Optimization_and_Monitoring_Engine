@@ -16,6 +16,7 @@ _METRIC_ROUTES = frozenset({
     "/app.js",
     "/api/health",
     "/api/metrics",
+    "/api/analytics",
     "/api/recommendation",
     "/api/plan",
     "/api/forecast",

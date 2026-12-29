@@ -15,6 +15,7 @@ from prime_engine.planner import calculate_multi_zone_plan
 from prime_engine.forecast import calculate_seven_day_forecast
 from prime_engine.telemetry import RequestMetrics, normalize_method, normalize_route
 from prime_engine.store import RunStore, StoreError
+from prime_engine.analytics import build_run_analytics, ALLOWED_WINDOWS
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 64 * 1024
@@ -122,6 +123,24 @@ class PrimeRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(404, {"error": "Run record not found."})
             else:
                 self._send_json(200, record)
+            return
+        if path == "/api/analytics":
+            query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+            if len(query.get("days", [])) > 1:
+                self._send_json(400, {"error": "The days filter must be supplied at most once."})
+                return
+            try:
+                days = int(query.get("days", ["14"])[0])
+                if days not in ALLOWED_WINDOWS:
+                    raise ValueError("days must be 7, 14 or 30.")
+                records = self.server.run_store.list_runs(limit=100)
+                summary = build_run_analytics(records, days=days)
+            except ValueError as exc:
+                self._send_json(400, {"error": str(exc)})
+            except StoreError:
+                self._send_json(503, {"error": "Run analytics are temporarily unavailable."})
+            else:
+                self._send_json(200, summary)
             return
         if path == "/api/metrics":
             body = REQUEST_METRICS.render_prometheus().encode("utf-8")
