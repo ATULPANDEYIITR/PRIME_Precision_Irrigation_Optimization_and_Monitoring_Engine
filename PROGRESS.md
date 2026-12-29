@@ -143,7 +143,7 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Kept estimated volume totals separate by run type to avoid double-counting overlapping calculations.
 - [x] Disclosed the maximum 100-record sample in the response.
 - [x] Added unit and HTTP integration tests for date boundaries, invalid windows, sample limits and real stored data.
-- [ ] Verify the analytics API milestone through all CI jobs.
+- [x] Verified the analytics API in GitHub Actions run 52446258865 (all six jobs passed).
 
 ## Live operations-intelligence dashboard — 2026-12-29
 
@@ -152,7 +152,7 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added recent-run summary, source/sample disclosure and loading, empty and error states.
 - [x] Added automatic refresh after new calculations and a 60-second refresh interval.
 - [x] Added allow-listed static delivery, HTTP route test and CI JavaScript syntax validation.
-- [ ] Verify the dashboard and analytics UI through all CI jobs.
+- [x] Verified the dashboard analytics interface in GitHub Actions run 52446454735 (all six jobs passed).
 
 ## Workspace visual and interaction refresh — 2026-12-29
 
@@ -161,7 +161,7 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added keyboard skip navigation and accessible focus targets.
 - [x] Added active-section navigation cues and reduced-motion-aware transitions.
 - [x] Added static asset routing, endpoint integration coverage and CI syntax checks.
-- [ ] Verify the visual/interaction refresh through all CI jobs.
+- [x] Verified palette, navigation and UI interaction changes in GitHub Actions run 52446540554 (all six jobs passed).
 
 ## Searchable run history and CSV export — 2026-12-29
 
@@ -170,7 +170,7 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added CSV export for matching records with formula-injection prefixing and quoted cells.
 - [x] Added explicit latest-100 sample disclosure.
 - [x] Replaced client-side history rendering with safe DOM text operations.
-- [ ] Validate the history interaction changes through all CI jobs.
+- [x] Verified searchable and paginated history in GitHub Actions run 52446706938 (all six jobs passed).
 
 ## Run-history export hardening — 2026-12-29
 
@@ -178,4 +178,4 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Tightened spreadsheet-formula prefix detection for exported cells.
 - [x] Preserved API error messages when the history list cannot be refreshed.
 - [x] Removed an unused analytics import during code review.
-- [ ] Validate the corrected history module through all CI jobs.
+- [x] Verified CSV export corrections and history error-state handling in GitHub Actions run 52446805320 (all six jobs passed).
