@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
   <script src="/history.js" defer></script>
+  <script src="/analytics.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -231,9 +232,98 @@
         </div>
       </section>
 
+      <section class="analytics-section" id="operations-analytics" aria-labelledby="analytics-heading">
+        <div class="advanced-heading">
+          <div class="advanced-heading-title"><span class="section-index">04</span><div><h2 id="analytics-heading">Operations intelligence</h2><p>See how saved irrigation calculations are being used across your planning workflow.</p></div></div>
+          <div class="analytics-controls">
+            <label for="analytics-window">Time window</label>
+            <select id="analytics-window">
+              <option value="7">7 days</option>
+              <option value="14" selected>14 days</option>
+              <option value="30">30 days</option>
+            </select>
+            <button class="button button-quiet" type="button" id="analytics-refresh">Refresh</button>
+          </div>
+        </div>
+        <div class="analytics-status-line">
+          <span class="analytics-live-dot" aria-hidden="true"></span>
+          <p id="analytics-status" role="status" aria-live="polite">Loading saved operations…</p>
+          <span id="analytics-updated" class="analytics-updated"></span>
+        </div>
+        <div class="analytics-kpis">
+          <article class="analytics-kpi analytics-kpi-primary">
+            <span class="analytics-kpi-label">SAVED CALCULATIONS</span>
+            <strong id="analytics-total">—</strong>
+            <span class="analytics-kpi-foot">Within selected window</span>
+          </article>
+          <article class="analytics-kpi">
+            <span class="analytics-kpi-label">RECOMMENDATIONS</span>
+            <strong id="analytics-recommendations">—</strong>
+            <span class="analytics-kpi-foot">Single-field decisions</span>
+          </article>
+          <article class="analytics-kpi">
+            <span class="analytics-kpi-label">DAILY PLANS</span>
+            <strong id="analytics-plans">—</strong>
+            <span class="analytics-kpi-foot">Multi-zone schedules</span>
+          </article>
+          <article class="analytics-kpi">
+            <span class="analytics-kpi-label">SEVEN-DAY OUTLOOKS</span>
+            <strong id="analytics-forecasts">—</strong>
+            <span class="analytics-kpi-foot">Scenario projections</span>
+          </article>
+        </div>
+        <div class="analytics-layout">
+          <section class="panel analytics-chart-panel">
+            <div class="panel-head">
+              <div><span class="panel-kicker">WORKFLOW ACTIVITY</span><h3>Daily calculation volume</h3></div>
+              <span class="analytics-chart-tag">SAVED RUNS / DAY</span>
+            </div>
+            <div class="analytics-legend" aria-label="Chart legend">
+              <span><i class="legend-recommendation"></i>Recommendations</span>
+              <span><i class="legend-plan"></i>Plans</span>
+              <span><i class="legend-forecast"></i>Forecasts</span>
+            </div>
+            <div class="analytics-chart-wrap">
+              <svg id="analytics-activity-chart" viewBox="0 0 900 270" role="img" aria-label="Daily saved calculation counts by run type">
+                <text x="450" y="135" text-anchor="middle">Loading saved activity…</text>
+              </svg>
+            </div>
+            <p class="analytics-chart-caption" id="analytics-chart-caption">Activity appears after the first calculation is saved.</p>
+          </section>
+          <section class="panel analytics-mix-panel">
+            <div class="panel-head">
+              <div><span class="panel-kicker">MODEL OUTCOMES</span><h3>Status distribution</h3></div>
+              <span class="analytics-chart-tag">IN WINDOW</span>
+            </div>
+            <div id="analytics-status-mix" class="analytics-status-mix">
+              <p class="analytics-empty">No saved outcomes yet.</p>
+            </div>
+            <div class="analytics-volume-divider"></div>
+            <div class="panel-head analytics-volume-heading">
+              <div><span class="panel-kicker">ESTIMATED WATER</span><h3>Volume by run type</h3></div>
+            </div>
+            <div class="analytics-volume-grid">
+              <div><span>Recommendations</span><strong id="analytics-volume-recommendation">—</strong><small>m³ estimated</small></div>
+              <div><span>Plans</span><strong id="analytics-volume-plan">—</strong><small>m³ estimated</small></div>
+              <div><span>Forecasts</span><strong id="analytics-volume-forecast">—</strong><small>m³ estimated</small></div>
+            </div>
+            <p class="analytics-volume-note">Volumes are kept separate by run type. They are model estimates, not metered deliveries, and must not be added together.</p>
+          </section>
+        </div>
+        <section class="panel analytics-latest-panel">
+          <div class="analytics-latest-copy">
+            <span class="panel-kicker">MOST RECENT SAVED RUN</span>
+            <strong id="analytics-latest-title">No calculation saved yet</strong>
+            <span id="analytics-latest-meta">Run a recommendation, plan or forecast to start your operational history.</span>
+          </div>
+          <a class="button button-quiet analytics-latest-link" href="#run-history">Open run history <span aria-hidden="true">↗</span></a>
+        </section>
+        <p class="analytics-data-note" id="analytics-data-note">Analytics are computed from saved PRIME calculation records. No demonstration data is included.</p>
+      </section>
+
       <section class="history-section" id="run-history" aria-labelledby="history-heading">
         <div class="advanced-heading">
-          <div class="advanced-heading-title"><span class="section-index">04</span><div><h2 id="history-heading">Operational run history</h2><p>Review saved recommendations, daily schedules and seven-day forecasts.</p></div></div>
+          <div class="advanced-heading-title"><span class="section-index">05</span><div><h2 id="history-heading">Operational run history</h2><p>Review saved recommendations, daily schedules and seven-day forecasts.</p></div></div>
           <span class="section-note">PERSISTED CALCULATION RECORDS</span>
         </div>
         <section class="panel history-panel" aria-label="Saved irrigation calculations">
@@ -269,7 +359,7 @@
       </section>
 
       <section class="assumptions-section">
-        <div class="assumptions-title"><span class="section-index">05</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
+        <div class="assumptions-title"><span class="section-index">06</span><div><h2>Model notes</h2><p>Transparent assumptions. Better field decisions.</p></div></div>
         <div class="assumptions-grid" id="assumptions-list">
           <div class="assumption-item"><span>01</span><p>A single, well-mixed root zone is assumed.</p></div>
           <div class="assumption-item"><span>02</span><p>Effective rainfall is deducted from the 24-hour water balance.</p></div>

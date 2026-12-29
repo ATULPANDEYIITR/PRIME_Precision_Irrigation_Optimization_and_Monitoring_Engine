@@ -68,6 +68,11 @@ class ServerIntegrationTests(unittest.TestCase):
             self.assertEqual(response.headers["Content-Type"], "text/javascript; charset=utf-8")
             self.assertIn(b"prime:run-saved", response.read())
 
+    def test_analytics_dashboard_script_is_served(self):
+        with urlopen(self.base_url + "/analytics.js", timeout=3) as response:
+            self.assertEqual(response.headers["Content-Type"], "text/javascript; charset=utf-8")
+            self.assertIn(b"/api/analytics", response.read())
+
     def test_recommendation_endpoint(self):
         request = Request(
             self.base_url + "/api/recommendation", data=json.dumps(VALID).encode(),

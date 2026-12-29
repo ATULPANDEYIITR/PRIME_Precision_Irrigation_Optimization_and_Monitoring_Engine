@@ -2,6 +2,15 @@
 
 All notable changes to PRIME are documented here.
 
+## [1.8.0] - 2026-12-29
+
+### Added
+- Live operations-intelligence dashboard with 7-, 14- and 30-day controls.
+- Accessible SVG activity chart, daily calculation KPIs, status distribution and latest-run summary.
+- Separate estimated-volume indicators for recommendations, plans and forecasts.
+- Automatic refresh after saved runs and periodic background refresh, with real empty/error/loading states.
+- CI syntax validation and static-route integration coverage for the analytics module.
+
 ## [1.7.0] - 2026-12-29
 
 ### Added

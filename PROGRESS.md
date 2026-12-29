@@ -144,3 +144,12 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Disclosed the maximum 100-record sample in the response.
 - [x] Added unit and HTTP integration tests for date boundaries, invalid windows, sample limits and real stored data.
 - [ ] Verify the analytics API milestone through all CI jobs.
+
+## Live operations-intelligence dashboard — 2026-12-29
+
+- [x] Added the analytics dashboard section with 7-, 14- and 30-day selection.
+- [x] Added real-data KPI cards, stacked daily SVG activity chart, outcome distribution and separate volume totals.
+- [x] Added recent-run summary, source/sample disclosure and loading, empty and error states.
+- [x] Added automatic refresh after new calculations and a 60-second refresh interval.
+- [x] Added allow-listed static delivery, HTTP route test and CI JavaScript syntax validation.
+- [ ] Verify the dashboard and analytics UI through all CI jobs.

@@ -253,6 +253,7 @@ For production internet exposure, terminate TLS at a reverse proxy, apply networ
 - prime_engine/forecast.py — seven-day multi-zone water-balance projection and crop-stage transition handling.
 - web/ — responsive scenario, multi-zone, forecast and persisted-run history dashboard.
 - web/history.js — safe history rendering and record-detail retrieval using text-only DOM updates.
+- web/analytics.js — operational KPI, activity chart and status distribution rendering from the analytics API.
 - web/analytics.js — dynamic, accessible operational charts backed by the analytics API.
 - cpp/ — C++17 model and native tests.
 - main.py — Python server entry point.
