@@ -171,3 +171,11 @@ Local full-suite execution was not available in this runtime because outbound DN
 - [x] Added explicit latest-100 sample disclosure.
 - [x] Replaced client-side history rendering with safe DOM text operations.
 - [ ] Validate the history interaction changes through all CI jobs.
+
+## Run-history export hardening — 2026-12-29
+
+- [x] Corrected CSV byte-order mark and CRLF row separators.
+- [x] Tightened spreadsheet-formula prefix detection for exported cells.
+- [x] Preserved API error messages when the history list cannot be refreshed.
+- [x] Removed an unused analytics import during code review.
+- [ ] Validate the corrected history module through all CI jobs.

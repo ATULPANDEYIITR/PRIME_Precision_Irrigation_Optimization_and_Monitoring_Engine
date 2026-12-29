@@ -1,7 +1,7 @@
 """Historical run analytics derived only from persisted PRIME calculations."""
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from math import isfinite
 import re

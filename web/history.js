@@ -24,6 +24,7 @@
   let filteredRecords = [];
   let currentPage = 1;
   let loading = false;
+  let loadError = "";
 
   function addCell(row, value, className) {
     const cell = document.createElement("td");
@@ -99,9 +100,9 @@
     previousButton.disabled = currentPage <= 1 || loading;
     nextButton.disabled = currentPage >= pageCount || loading;
     exportButton.disabled = filteredRecords.length === 0 || loading;
-    status.textContent = allRecords.length === 100
+    status.textContent = loadError || (allRecords.length === 100
       ? "Loaded the latest 100 saved records. Search and export apply to this sample."
-      : allRecords.length + " saved run" + (allRecords.length === 1 ? "" : "s") + " available in the selected filter.";
+      : allRecords.length + " saved run" + (allRecords.length === 1 ? "" : "s") + " available in the selected filter.");
   }
 
   async function refreshHistory() {
@@ -111,6 +112,7 @@
     previousButton.disabled = true;
     nextButton.disabled = true;
     status.textContent = "Loading saved runs…";
+    loadError = "";
     try {
       const query = new URLSearchParams({ limit: "100" });
       if (filter.value) query.set("run_type", filter.value);
@@ -129,7 +131,7 @@
       filteredRecords = [];
       renderEmpty("Run history is currently unavailable.");
       pageInfo.textContent = "No records loaded";
-      status.textContent = error instanceof Error ? error.message : "Run history could not be loaded.";
+      loadError = error instanceof Error ? error.message : "Run history could not be loaded.";
     } finally {
       loading = false;
       refreshButton.disabled = false;
@@ -139,7 +141,7 @@
 
   function csvSafe(value) {
     let text = value === null || value === undefined ? "" : String(value);
-    if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+    if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
     return '"' + text.replaceAll('"', '""') + '"';
   }
 
@@ -156,7 +158,7 @@
       columns.map((column) => csvSafe(column[1])).join(","),
       ...filteredRecords.map((record) => columns.map(([key]) => csvSafe(record[key])).join(","))
     ];
-    const blob = new Blob(["\\uFEFF", lines.join("\\r\\n")], {
+    const blob = new Blob(["\uFEFF", lines.join("\r\n")], {
       type: "text/csv;charset=utf-8"
     });
     const url = URL.createObjectURL(blob);
